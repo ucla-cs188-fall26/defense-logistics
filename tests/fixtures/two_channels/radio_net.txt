@@ -1,0 +1,8 @@
+RADIO NET LOG -- RATIONS (CASES) -- 16 NOV
+
+0600 DEPOT (SSG Alvarez): opening count, DEPOT holding 620 cases.
+0640 DEPOT dispatch: Convoy 7 rolling DEPOT to BASE_A with 90 cases. Driver SPC Nguyen.
+0655 DEPOT dispatch: Convoy 8 rolling DEPOT to BASE_B with 70 cases. Driver PFC Hart.
+1215 BASE_A dispatch: trailer out BASE_A to POST_1 carrying 40 cases.
+1230 BASE_A dispatch: second trailer BASE_A to POST_2 carrying 35 cases.
+1700 DEPOT (SSG Alvarez): DEPOT closing count 460 cases.

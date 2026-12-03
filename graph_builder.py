@@ -14,12 +14,16 @@ Output shape (same as orb/supply_world.py so compile() can take it later):
     "edges":  [{"id": "e0", "from": "DEPOT", "to": "BASE_A"}, ...],
     "claims": [{"id": "c0", "type": "node", "ref": "DEPOT", "value": 740.0,
                 "source": "SGT Price", "weight": 1.0}, ...],
-    "dropped": [...]   # things only one extractor saw
+    "dropped": [...],   # things only one extractor saw
+    "conflicts": [{"id": "x0", "type": "edge", "ref": "e1", "values": [60.0, 58.0],
+                   "sources": ["PFC Okafor", "SGT Dunn"], "spread": 2.0,
+                   "claims": ["c5", "c6"]}, ...]   # kept claims that disagree on one thing
   }
 
 Usage:
   python graph_builder.py tests/fixtures/example_report.txt -o graph.json
-  python server.py        # upload reports in the browser and watch the build
+  python graph_builder.py --events a.txt b.txt    # NDJSON progress on stdout (the UI uses this)
+  cd ui && npm run dev                            # upload reports in the browser and watch the build
 """
 
 from __future__ import annotations
@@ -158,7 +162,41 @@ def merge(extractions: dict[str, Extraction]) -> dict:
         "edges": edges,
         "claims": claims,
         "dropped": [json.loads(json.dumps(d)) for d in dropped],
+        "conflicts": find_conflicts(claims),
     }
+
+
+# ── disagreements ────────────────────────────────────────────────────────────
+
+def find_conflicts(claims: list[dict]) -> list[dict]:
+    """
+    Flag every node or edge that carries more than one distinct kept value.
+
+    On an edge that is usually the sender and the receiver reporting different
+    numbers for the same shipment (driver loaded 60, gate counted 58). On a node
+    it is two different on-hand counts for one site, which may be a genuine
+    disagreement or just an opening and a closing count -- the reader decides.
+    `spread` is max - min, so it is the size of the discrepancy.
+    """
+    by_ref: dict[tuple, list[dict]] = {}
+    for c in claims:
+        by_ref.setdefault((c["type"], c["ref"]), []).append(c)
+
+    conflicts = []
+    for (kind, ref), group in sorted(by_ref.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+        values = [c["value"] for c in group]
+        if len(set(values)) < 2:
+            continue
+        conflicts.append({
+            "id": f"x{len(conflicts)}",
+            "type": kind,
+            "ref": ref,
+            "values": values,
+            "sources": [c["source"] for c in group],
+            "spread": round(max(values) - min(values), 2),
+            "claims": [c["id"] for c in group],
+        })
+    return conflicts
 
 
 # ── entry point ──────────────────────────────────────────────────────────────
@@ -183,12 +221,13 @@ def build_graph_from_text(report: str, on_event: Optional[Callable[[dict], None]
 
     extractions = {}
     with ThreadPoolExecutor(max_workers=len(AGENTS)) as pool:
-        futures = [pool.submit(timed, name) for name in AGENTS]
+        futures = {pool.submit(timed, name): name for name in AGENTS}
         for fut in as_completed(futures):
             try:
                 name, ext, secs = fut.result()
             except Exception as e:            # one bad agent shouldn't kill the build
-                emit({"event": "agent_error", "agent": "?", "error": f"{type(e).__name__}: {e}"})
+                emit({"event": "agent_error", "agent": futures[fut],
+                      "error": f"{type(e).__name__}: {e}"})
                 continue
             extractions[name] = ext
             emit({"event": "agent_done", "agent": name, "extraction": ext.model_dump(),
@@ -203,23 +242,52 @@ def build_graph_from_text(report: str, on_event: Optional[Callable[[dict], None]
     return graph
 
 
+def read_reports(paths: list[str]) -> str:
+    """One file is passed through as-is; several are concatenated with a header each."""
+    if len(paths) == 1:
+        with open(paths[0]) as f:
+            return f.read()
+    parts = []
+    for p in paths:
+        with open(p) as f:
+            parts.append(f"=== {os.path.basename(p)} ===\n{f.read()}")
+    return "\n\n".join(parts)
+
+
 def build_graph(report_path: str) -> dict:
-    with open(report_path) as f:
-        return build_graph_from_text(f.read())
+    return build_graph_from_text(read_reports([report_path]))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build a supply graph from one report file.")
-    ap.add_argument("report")
+    ap = argparse.ArgumentParser(description="Build a supply graph from one or more report files.")
+    ap.add_argument("report", nargs="+")
     ap.add_argument("-o", "--out", default="graph.json")
+    ap.add_argument("--events", action="store_true",
+                    help="stream progress as newline-delimited JSON on stdout instead of writing a file")
     args = ap.parse_args()
 
-    graph = build_graph(args.report)
+    report = read_reports(args.report)
+
+    if args.events:
+        def emit(ev: dict):
+            sys.stdout.write(json.dumps(ev) + "\n")
+            sys.stdout.flush()
+        try:
+            build_graph_from_text(report, on_event=emit)
+        except Exception as e:
+            emit({"event": "error", "error": f"{type(e).__name__}: {e}"})
+            emit({"event": "done"})
+            return 1
+        emit({"event": "done"})
+        return 0
+
+    graph = build_graph_from_text(report)
     with open(args.out, "w") as f:
         json.dump(graph, f, indent=2)
 
     print(f"{len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
-          f"{len(graph['claims'])} claims, {len(graph['dropped'])} dropped -> {args.out}")
+          f"{len(graph['claims'])} claims, {len(graph['dropped'])} dropped, "
+          f"{len(graph['conflicts'])} conflicts -> {args.out}")
     for n in graph["nodes"]:
         print(f"  node {n['id']}")
     for e in graph["edges"]:
@@ -230,6 +298,13 @@ def main():
         print("  dropped (no majority):")
         for d in graph["dropped"]:
             print(f"    {d}")
+    if graph["conflicts"]:
+        edge_label = {e["id"]: f"{e['from']}->{e['to']}" for e in graph["edges"]}
+        print("  conflicts (reporters disagree):")
+        for x in graph["conflicts"]:
+            ref = edge_label.get(x["ref"], x["ref"])
+            pairs = ", ".join(f"{v:g} ({s})" for v, s in zip(x["values"], x["sources"]))
+            print(f"    {x['id']}: {x['type']:4s} {ref:16s} {pairs}  spread {x['spread']:g}")
 
 
 if __name__ == "__main__":

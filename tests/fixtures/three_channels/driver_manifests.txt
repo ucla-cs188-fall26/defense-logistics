@@ -1,0 +1,15 @@
+DRIVER MANIFESTS -- 18 NOV -- turned in at DEPOT 1900
+
+Convoy 21, SPC Kowalski
+  Loaded at DEPOT: 80 kits
+  Delivered to BASE_A: 80 kits, signed SGT Pham 0945
+
+Convoy 22, PFC Serrano
+  Loaded at DEPOT: 60 kits
+  Delivered to BASE_B: 60 kits, signed CPL Okoro 1000
+
+Convoy 23, SPC Grant
+  Loaded at DEPOT: 40 kits
+  Delivered to BASE_C: 38 kits, signed SSG Reyes 1030
+  Note: two kits were pulled at the DEPOT gate for a lot recall before departure.
+  Manifest was not corrected before we rolled.

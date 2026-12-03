@@ -1,0 +1,12 @@
+RECEIVING SITREP -- MEDICAL -- 18 NOV 2000
+
+BASE_A (SGT Pham): Convoy 21 received 0945, 80 kits, no discrepancies. BASE_A on hand 140 kits.
+  Pushed forward this afternoon: POST_1 took 25 kits, POST_2 took 20 kits.
+BASE_B (CPL Okoro): Convoy 22 received 1000, 60 kits. BASE_B on hand 105 kits.
+  POST_3 push arrived 1545, POST_3 reports 15 kits received.
+BASE_C (SSG Reyes): Convoy 23 received 1030. Counted 38 kits, manifest said 40. BASE_C on hand 72 kits.
+
+Forward posts:
+  POST_1 on hand 55 kits.
+  POST_2 on hand 44 kits.
+  POST_3 on hand 30 kits.

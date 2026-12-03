@@ -1,0 +1,17 @@
+DAILY LOGISTICS ROLLUP -- AMMO (CANS, 5.56) -- 17 NOV
+
+[0600] DEPOT ammo NCO (SSG Whitaker): opening count at DEPOT, 1200 cans on hand.
+[0630] DEPOT dispatch: Convoy 11 departed DEPOT for BASE_A with 200 cans. Driver SPC Grant.
+[0640] DEPOT dispatch: Convoy 12 departed DEPOT for BASE_B with 150 cans. Driver PFC Mbeki.
+[0910] BASE_A ASP (SGT Toro): Convoy 11 in. Counted 196 cans off the pallets. Four cans short
+       against the manifest, driver has no explanation. Signed for 196.
+[0925] BASE_B ASP (CPL Haines): Convoy 12 arrived, 150 cans received, matches manifest.
+[1030] BASE_A CO: BASE_A holding 410 cans after receipt.
+[1045] BASE_B CO: BASE_B on hand 290 cans.
+[1230] BASE_A dispatch: HMMWV left BASE_A for POST_1 with 60 cans.
+[1240] BASE_A dispatch: trailer left BASE_A for POST_2 with 50 cans.
+[1500] POST_1 (SGT Bell): received 60 cans from BASE_A. POST_1 on hand 118 cans.
+[1510] POST_1 (PFC Adeyemi, re-count): I make POST_1 at 120 cans, not 118. Two cans were
+       behind the connex.
+[1530] POST_2: took delivery of 48 cans from BASE_A. Two cans dented, refused at the gate
+       and destroyed in place. POST_2 holding 95 cans.

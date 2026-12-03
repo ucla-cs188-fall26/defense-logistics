@@ -59,3 +59,22 @@ def test_breaking_report_is_not_handled_yet():
     assert depot_to_a == {125}      # the correction should replace 120, V1 keeps both
 
     assert ("BASE_B", "DEPOT") not in edge_id   # return shipment makes a cycle; tree assumed later
+
+
+AMMO = os.path.join(ROOT, "tests", "fixtures", "ammo_report.txt")
+
+
+@pytest.mark.skipif(not os.getenv("ANTHROPIC_API_KEY"), reason="needs ANTHROPIC_API_KEY")
+def test_ammo_report_flags_three_disagreements():
+    graph = build_graph(AMMO)
+
+    edge_id = {(e["from"], e["to"]): e["id"] for e in graph["edges"]}
+    by_ref = {(x["type"], x["ref"]): x for x in graph["conflicts"]}
+
+    assert set(by_ref) == {
+        ("edge", edge_id[("DEPOT", "BASE_A")]),   # manifest 200, counted 196
+        ("edge", edge_id[("BASE_A", "POST_2")]),  # sent 50, took delivery of 48
+        ("node", "POST_1"),                       # 118 vs the 120 re-count
+    }
+    assert sorted(by_ref[("edge", edge_id[("DEPOT", "BASE_A")])]["values"]) == [196, 200]
+    assert by_ref[("node", "POST_1")]["spread"] == 2
