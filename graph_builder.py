@@ -6,18 +6,24 @@ V1 graph builder: one report file in, one graph dict out.
 Three LLM extractors (Scout, Receiver, Auditor) each read the same report and
 return sites, transfers, and stock counts. Their outputs are merged by simple
 majority vote: a site, edge, or claim is kept only if at least 2 of the 3
-extractors produced it. No disagreement weights, no L1, no tabular parsing.
+extractors produced it. No disagreement weights, no tabular parsing. The kept
+claims then go through ORB's L1 check (orb/estimate.py), which uses
+conservation to work out which claims don't add up.
 
-Output shape (same as orb/supply_world.py so compile() can take it later):
+Output shape (orb/estimate.py adapts it for orb/compile.py):
   {
     "nodes":  [{"id": "DEPOT"}, ...],
     "edges":  [{"id": "e0", "from": "DEPOT", "to": "BASE_A"}, ...],
     "claims": [{"id": "c0", "type": "node", "ref": "DEPOT", "value": 740.0,
-                "source": "SGT Price", "weight": 1.0}, ...],
+                "source": "SGT Price", "weight": 1.0,
+                "reports": 1,                 # separate reports that stated it
+                "stock_kind": "opening"}, ...],   # node claims: opening | closing | other
     "dropped": [...],   # things only one extractor saw
     "conflicts": [{"id": "x0", "type": "edge", "ref": "e1", "values": [60.0, 58.0],
                    "sources": ["PFC Okafor", "SGT Dunn"], "spread": 2.0,
-                   "claims": ["c5", "c6"]}, ...]   # kept claims that disagree on one thing
+                   "claims": ["c5", "c6"]}, ...],  # kept claims that disagree on one thing
+    "estimate": {"flagged": [...], "ambiguous": [...], "report": {...}, ...}
+                        # L1 check: claims that can't be right vs. ties it can't settle
   }
 
 Usage:
@@ -35,22 +41,34 @@ import sys
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Callable, Optional
+from typing import Callable, Literal, Optional
 
 import anthropic
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+
+from orb.estimate import estimate, format_estimate
 
 MODEL = "claude-opus-5"
 MAJORITY = 2  # out of 3 extractors
+STOCK_KINDS = ("opening", "closing", "other")
 
 
 # ── what each extractor returns ──────────────────────────────────────────────
 
+def _require_kind(schema: dict) -> None:
+    # The model must always fill `kind`; the default only covers Stock(...) built in code.
+    schema["properties"]["kind"].pop("default", None)
+    schema.setdefault("required", []).append("kind")
+
+
 class Stock(BaseModel):
+    model_config = ConfigDict(json_schema_extra=_require_kind)
+
     site: str
     value: float
     reporter: str
+    kind: Literal["opening", "closing", "other"] = "other"
 
 
 class Transfer(BaseModel):
@@ -78,6 +96,10 @@ Rules:
   receives a transfer in this report. A site that is merely mentioned (planned,
   cancelled, no movement) is NOT included.
 - `stocks`: one entry each time someone states how much a site currently has on hand.
+  Set `kind` to "opening" for the first count of the day at a site, taken before
+  anything moved (opening count, morning count, start of day); "closing" for an
+  end-of-day or closing count; "other" for any other on-hand count (e.g. on hand
+  after a receipt).
 - `transfers`: one entry each time someone states an amount that moved from one site
   to another. If the sender and the receiver each report the same shipment, that is
   TWO transfer entries (one per reporter), even if the numbers differ.
@@ -119,21 +141,25 @@ def merge(extractions: dict[str, Extraction]) -> dict:
     site_votes: Counter = Counter()
     claim_votes: Counter = Counter()      # key -> number of agents that produced it
     claim_sources: dict = {}              # key -> first reporter label seen
+    claim_reports: dict = {}              # key -> [times each agent listed it]
+    stock_kinds: dict = {}                # node key -> Counter of opening / closing / other
 
     for ext in extractions.values():
-        seen_claims = set()
+        seen_claims: Counter = Counter()  # key -> times this agent listed it (once per reporter)
         for s in set(_norm(x) for x in ext.sites):
             site_votes[s] += 1
         for st in ext.stocks:
             key = ("node", _norm(st.site), round(st.value, 2))
-            seen_claims.add(key)
+            seen_claims[key] += 1
             claim_sources.setdefault(key, st.reporter)
+            stock_kinds.setdefault(key, Counter())[st.kind] += 1
         for tr in ext.transfers:
             key = ("edge", (_norm(tr.from_site), _norm(tr.to_site)), round(tr.value, 2))
-            seen_claims.add(key)
+            seen_claims[key] += 1
             claim_sources.setdefault(key, tr.reporter)
-        for key in seen_claims:           # one vote per agent per claim
+        for key, times in seen_claims.items():   # one vote per agent per claim
             claim_votes[key] += 1
+            claim_reports.setdefault(key, []).append(times)
 
     nodes = sorted(s for s, n in site_votes.items() if n >= MAJORITY)
     kept = [k for k, n in claim_votes.items() if n >= MAJORITY]
@@ -148,22 +174,60 @@ def merge(extractions: dict[str, Extraction]) -> dict:
     claims = []
     for i, key in enumerate(sorted(kept, key=str)):
         kind, ref, value = key
-        claims.append({
+        claim = {
             "id": f"c{i}",
             "type": kind,
             "ref": ref if kind == "node" else edge_id[ref],
             "value": value,
             "source": claim_sources[key],
             "weight": 1.0,
-        })
+            "reports": _reports(claim_reports[key]),
+        }
+        if kind == "node":
+            claim["stock_kind"] = _stock_kind(stock_kinds[key])
+        claims.append(claim)
 
-    return {
+    graph = {
         "nodes": [{"id": n} for n in nodes],
         "edges": edges,
         "claims": claims,
         "dropped": [json.loads(json.dumps(d)) for d in dropped],
         "conflicts": find_conflicts(claims),
     }
+    graph["estimate"] = l1_check(graph)
+    return graph
+
+
+def _reports(times: list[int]) -> int:
+    """
+    How many separate reports stated a claim (sender and receiver both saying
+    80 is two). Each agent lists the claim once per reporter it found; take the
+    lower median over the agents that kept it.
+    """
+    s = sorted(times)
+    return s[(len(s) - 1) // 2]
+
+
+def _stock_kind(votes: Counter) -> str:
+    """Majority stock kind; a tie goes to "other", which assumes the least."""
+    top = max(votes.values())
+    winners = [k for k in STOCK_KINDS if votes.get(k) == top]
+    return winners[0] if len(winners) == 1 else "other"
+
+
+# ── L1 check ─────────────────────────────────────────────────────────────────
+
+def l1_check(graph: dict) -> dict:
+    """
+    ORB's weighted-L1 estimate over the kept claims (see orb/estimate.py):
+    `flagged` claims can't be right given the rest of the network, `ambiguous`
+    groups are ties the reports can't settle. A solver failure is reported in
+    the graph instead of failing the build.
+    """
+    try:
+        return estimate(graph)
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {e}"}
 
 
 # ── disagreements ────────────────────────────────────────────────────────────
@@ -287,7 +351,8 @@ def main():
 
     print(f"{len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
           f"{len(graph['claims'])} claims, {len(graph['dropped'])} dropped, "
-          f"{len(graph['conflicts'])} conflicts -> {args.out}")
+          f"{len(graph['conflicts'])} conflicts, "
+          f"{len(graph['estimate'].get('flagged', []))} flagged by L1 -> {args.out}")
     for n in graph["nodes"]:
         print(f"  node {n['id']}")
     for e in graph["edges"]:
@@ -305,6 +370,8 @@ def main():
             ref = edge_label.get(x["ref"], x["ref"])
             pairs = ", ".join(f"{v:g} ({s})" for v, s in zip(x["values"], x["sources"]))
             print(f"    {x['id']}: {x['type']:4s} {ref:16s} {pairs}  spread {x['spread']:g}")
+    for line in format_estimate(graph, graph["estimate"]):
+        print(line)
 
 
 if __name__ == "__main__":
