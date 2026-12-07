@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck</title>
+<meta name="description" content="Crosscheck reads conflicting supply reports, draws them as one supply network, and uses conservation to point at the report that doesn't add up. A CS 188 Human-Computer Interaction project at UCLA, fall 2026.">
+<meta property="og:title" content="Crosscheck">
+<meta property="og:description" content="Find the supply report that doesn't add up. A CS 188 HCI project at UCLA.">
+<meta property="og:image" content="https://ucla-cs188-fall26.github.io/defense-logistics/img/dashboard.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd84d'/%3E%3Cpath d='M8 22 16 10 24 22' fill='none' stroke='%231b2050' stroke-width='3'/%3E%3Ccircle cx='24' cy='22' r='4' fill='%23d7263d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a project write-up for course staff and coordinators: precise, calm, one memorable picture
+   IDEA    a triplicate shipping form: white, canary and pink copies of one day that should agree
+   PICTURE the medical-kit day as a supply network, stamped where 40 kits left and 38 arrived
+   COLOUR  white paper, carbon-blue ink, canary and pink copy fields, rubber-stamp red for flags
+   TYPE    Barlow Condensed (transport-sign lettering) + Public Sans (US forms); Plex Mono only for report text
+   LAYOUT  canary band, title across the top, network sheet beneath; text beside its picture below; phones stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12152e);--ink:light-dark(#1b2050,#eceefe);--ink2:light-dark(#4b5185,#b4b9e4);--rule:light-dark(#cfd2e8,#343a73);--band:light-dark(#ffd84d,#22275f);--bandink:light-dark(#1b2050,#fff3c4);--pinkband:light-dark(#ffebf1,#1b1839);--sheet:light-dark(#ffffff,#191d45);--tint:light-dark(#eef0fa,#252a5b);--night:light-dark(#1b2050,#0a0c22);--stamp:light-dark(#d7263d,#ff5d6c);--canary:#ffd84d;--pink:#ff9fb6;--paperink:#1b2050}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,4.4vw,48px);font-weight:700}
+h3{font-size:25px;font-weight:700}
+p{margin:0 0 1em}
+a{color:inherit;text-underline-offset:3px}
+img{max-width:100%;display:block;height:auto}
+.band{padding:clamp(44px,6vw,92px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.small{font-size:14px;color:var(--ink2)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:var(--band);color:var(--bandink);padding:0 max(5vw,16px);border-bottom:1.5px solid color-mix(in srgb,var(--bandink) 28%,transparent);z-index:10}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.navin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;min-height:62px}
+.mark{font:800 27px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;text-decoration:none;flex:none}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;padding:6px 0}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;padding:9px 11px;border-radius:4px;font-size:15px;font-weight:600;text-decoration:none}
+.links a:hover{background:color-mix(in srgb,var(--bandink) 12%,transparent)}
+.gh{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--bandink);border-radius:4px;font-size:15px;font-weight:700;text-decoration:none}
+@media(max-width:1100px){.links a{padding:9px 8px;font-size:14.5px}}
+@media(max-width:980px){.gh{display:none}.navin{gap:10px}}
+</style>
+<header class="nav">
+  <div class="navin">
+    <a class="mark" href="#top">Crosscheck</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#problem">Problem</a><a href="#demo">Demo</a><a href="#research">Research</a><a href="#sketches">Sketches</a><a href="#prototypes">Prototypes</a><a href="#goals">Design goals</a><a href="#testing">Testing</a>
+    </nav>
+    <a class="gh" href="https://github.com/ucla-cs188-fall26/defense-logistics">GitHub</a>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--band);color:var(--bandink);padding-top:clamp(26px,3.4vw,46px)}
+.head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(26px,3.4vw,42px)}
+.hero h1{grid-column:1/-1;font-size:clamp(72px,11.2vw,156px);font-weight:800;line-height:.84;letter-spacing:-.03em}
+.lead{font-size:clamp(18px,1.6vw,20px);line-height:1.45;font-weight:500;max-width:52ch;margin:0}
+.by{font-size:15px;margin-bottom:16px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:4px;background:var(--bandink);color:var(--band);font-weight:700;font-size:16px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--bandink);border:1.5px solid var(--bandink)}
+.sheet{background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;box-shadow:11px 11px 0 -1.5px var(--pink),11px 11px 0 0 var(--ink);margin-right:11px}
+.sheethead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 28px;padding:16px 20px;border-bottom:1.5px solid var(--rule)}
+.ft{font:700 23px/1.1 "Barlow Condensed",sans-serif;margin:0 0 3px}
+.sheethead p.small{margin:0;max-width:56ch}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.sw{width:20px;height:14px;border:1.5px solid var(--paperink);border-radius:2px;background:#fff}
+.sw.man{background:var(--canary)}.sw.sit{background:var(--pink)}.sw.all{background:var(--tint);border-color:var(--rule)}
+.sheetbody{display:grid;grid-template-columns:minmax(0,1fr) 310px}
+.fig{position:relative;height:400px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.books{border-left:1.5px solid var(--rule);padding:18px 20px 20px;font-size:15px}
+.bt{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.books table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 14px}
+.books td{padding:5px 0;border-bottom:1px solid var(--rule)}
+.books td+td{text-align:right;font-weight:600;white-space:nowrap}
+.books .sum td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800;padding-top:8px}
+.books p{margin:0 0 10px}
+.red{color:var(--stamp)}
+.raw{font:13.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;margin:4px 0 6px;padding:10px 12px;background:var(--canary);color:var(--paperink);border-radius:2px}
+#net .edge{fill:none;stroke:var(--ink);stroke-width:2;opacity:.5}
+#net .edge.flag{stroke:var(--stamp);stroke-width:3.5;opacity:1}
+#net .card{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+#net .card.flag{stroke:var(--stamp);stroke-width:2.6}
+#net .name{font:700 15px "Public Sans",sans-serif;fill:var(--ink)}
+#net .name.sm{font-size:13.5px}
+#net .sub{font:400 13px "Public Sans",sans-serif;fill:var(--ink2)}
+#net .chip rect{stroke:var(--paperink);stroke-width:1.2}
+#net .chip text{font:600 13.5px "Public Sans",sans-serif;fill:var(--paperink)}
+#net .chip.all rect{fill:var(--tint);stroke:var(--rule)}
+#net .chip.all text{fill:var(--ink)}
+#net .chip.log rect{fill:#fff}#net .chip.man rect{fill:var(--canary)}#net .chip.sit rect{fill:var(--pink)}
+#net .chip.one rect{fill:var(--sheet);stroke:var(--stamp);stroke-width:2}#net .chip.one text{fill:var(--stamp)}
+#net .stamp{transform-box:fill-box;transform-origin:center;animation:stamp .45s cubic-bezier(.2,.9,.3,1.25) .6s both}
+#net .stamp rect{fill:none;stroke:var(--stamp)}
+#net .stamp text{font-family:"Barlow Condensed",sans-serif;font-weight:800;fill:var(--stamp);letter-spacing:.04em}
+@keyframes stamp{from{opacity:0;transform:scale(1.6)}to{opacity:.92;transform:scale(1)}}
+@media(max-width:920px){.sheetbody{grid-template-columns:1fr}.books{border-left:0;border-top:1.5px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}.books .bt,.books table{grid-column:1}.books .bnote{grid-column:2;grid-row:1/span 3}}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+@media(max-width:600px){.fig{height:450px}.books{display:block}.sheethead{padding:14px 16px}.books{padding:16px}.sheet{margin-right:9px;box-shadow:9px 9px 0 -1.5px var(--pink),9px 9px 0 0 var(--ink)}}
+</style>
+<section class="hero band" id="top">
+  <div class="wrap">
+    <div class="head">
+      <h1>Crosscheck</h1>
+      <p class="lead">Supply coordinators get the same shipment reported three or four different ways, and the numbers rarely match. Crosscheck reads those reports, draws them as one supply network, and uses conservation to point at the report that doesn't add up.</p>
+      <div>
+        <p class="by">A CS 188 Human-Computer Interaction project at UCLA, fall 2026, by Aarav Maheshwari, Sahil Sheth and Vlad Plyushchenko.</p>
+        <p class="cta"><a class="btn" href="#demo">Watch the demo</a><a class="btn ghost" href="https://github.com/ucla-cs188-fall26/defense-logistics">Read the code</a></p>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="sheethead">
+        <div>
+          <p class="ft">Medical kits, 18 November</p>
+          <p class="small">One day from our demo data, reported three ways: a dispatch log, the drivers' manifests and the evening receiving SITREP.</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="sw"></span>Dispatch log</li>
+          <li><span class="sw man"></span>Driver manifests</li>
+          <li><span class="sw sit"></span>Receiving SITREP</li>
+          <li><span class="sw all"></span>Reports agree</li>
+        </ul>
+      </div>
+      <div class="sheetbody">
+        <div class="fig" id="net" role="img" aria-label="Supply network for the day. DEPOT sends 80 kits to BASE_A, 60 to BASE_B, and either 40 or 38 to BASE_C depending on the report. BASE_A sends 25 kits to POST_1 and 20 to POST_2, and BASE_B sends 15 to POST_3. The shipment to BASE_C is stamped: it doesn't add up."></div>
+        <aside class="books" aria-label="DEPOT's own books">
+          <p class="bt">DEPOT's own books</p>
+          <table>
+            <tr><td>Opened with</td><td>300</td></tr>
+            <tr><td>Sent to BASE_A</td><td>−80</td></tr>
+            <tr><td>Sent to BASE_B</td><td>−60</td></tr>
+            <tr><td>Closing count</td><td>−120</td></tr>
+            <tr class="sum"><td>Left for BASE_C</td><td>40</td></tr>
+          </table>
+          <div class="bnote">
+            <p>BASE_C signed for <b class="red">38</b>. Conservation says 40 left the depot, so Crosscheck flags the 38 and sends the coordinator straight to Convoy 23.</p>
+            <p class="raw">Note: two kits were pulled at the DEPOT gate for a lot recall before departure. Manifest was not corrected before we rolled.</p>
+            <p class="small">The driver's manifest explains the gap.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.prob{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,84px);align-items:start}
+.ps{font-size:clamp(21px,2.1vw,25px);line-height:1.42;font-weight:500;margin:24px 0 8px;padding-left:20px;border-left:7px solid var(--canary)}
+.attr{font-size:14px;color:var(--ink2);margin:0 0 24px 27px}
+.insight{background:var(--tint);border-radius:4px;padding:clamp(20px,3vw,34px)}
+.insight h3+p{margin-top:10px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 12px;font:700 clamp(20px,2.2vw,25px)/1 "Barlow Condensed",sans-serif}
+.eq span{background:var(--sheet);border:1.5px solid var(--ink);border-radius:3px;padding:8px 12px;white-space:nowrap}
+.eq b{font-weight:700;color:var(--ink2)}
+.insight .small{margin-bottom:26px}
+.steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:29px;height:29px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 15px/29px "Public Sans",sans-serif;text-align:center}
+@media(max-width:880px){.prob{grid-template-columns:1fr}}
+</style>
+<section class="band" id="problem">
+  <div class="wrap prob">
+    <div>
+      <h2>Coordinators can't tell which numbers to trust</h2>
+      <p class="ps">Supply coordinators within foreign aid and defense logistics need a dependable picture of what is expected, dispatched, and received, but conflicting or incomplete reports make it difficult to determine which quantities to trust, resulting in delayed decisions.</p>
+      <p class="attr">Our problem statement, revised after user research and feedback.</p>
+      <p>The tension is between the dependable picture coordinators need and the delayed, conflicting and incomplete reports that actually arrive from scattered vendors and sites. Before anyone can chase a missing or short shipment, someone has to work out where the numbers first stopped agreeing. That is where the time goes, and decisions about where food, fuel and medicine go wait on it.</p>
+      <p>Today that work happens by hand: calling the sender, siding with whichever channel feels more reliable, or taking the latest number, with no record of why one number won.</p>
+    </div>
+    <div class="insight">
+      <h3>Our technical insight</h3>
+      <p>Supply records can be treated like sensor readings on a network that has to follow conservation, which turns inconsistent reports into a system of equations where the wrong reports show up as contradictions we can locate.</p>
+      <div class="eq" role="img" aria-label="Opening stock plus received minus sent equals on hand"><span>opening</span><b>+</b><span>received</span><b>−</b><span>sent</span><b>=</b><span>on hand</span></div>
+      <p class="small">Every site has to balance. When the reports can't all balance at once, Crosscheck finds the smallest total correction that makes them balance, which pins the blame on a few reports instead of spreading it across all of them.</p>
+      <h3>The core scenario</h3>
+      <ol class="steps">
+        <li>A coordinator investigating conflicting reports about an aid shipment uploads the dispatch reports, receiving reports, messages and emails they already have.</li>
+        <li>Crosscheck reads every report and combines them into one network of sites and supply movements.</li>
+        <li>It applies conservation at every site and flags the quantities that don't add up.</li>
+        <li>The coordinator inspects the flagged reports and can see straight away who to contact.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.demo{background:var(--night);color:#eef0ff}
+.dgrid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.demo p{color:#c9cdf0}
+.demo a{color:#ffd84d}
+.video{position:relative;aspect-ratio:16/9;border:2px dashed #ffd84d;border-radius:6px;background:#0f1338;display:grid;place-items:center;text-align:center}
+.video.has-video{border:0;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
+.vph{display:grid;justify-items:center;gap:8px;padding:20px}
+.vph svg{width:clamp(48px,6vw,68px);height:auto}
+.vph b{font:700 clamp(23px,2.7vw,32px)/1.1 "Barlow Condensed",sans-serif;color:#ffd84d}
+.vph span{font-size:15px;color:#b8bde6;max-width:34ch}
+@media(max-width:840px){.dgrid{grid-template-columns:1fr}}
+</style>
+<section class="band demo" id="demo">
+  <div class="wrap dgrid">
+    <div>
+      <h2>See the core scenario</h2>
+      <p style="margin-top:16px">The video follows a coordinator from a pile of conflicting reports to the one shipment that needs a phone call.</p>
+      <p class="small" style="color:#b8bde6">To run it yourself, the <a href="https://github.com/ucla-cs188-fall26/defense-logistics#setup">README</a> has setup steps and the demo reports.</p>
+    </div>
+    <!-- Demo video: paste the YouTube link (or just its 11-character ID) into data-youtube below.
+         Example: data-youtube="https://www.youtube.com/watch?v=XXXXXXXXXXX" -->
+    <div class="video" id="video" data-youtube="">
+      <div class="vph">
+        <svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="32" fill="none" stroke="#ffd84d" stroke-width="3"/><path d="M27 21 49 34 27 47Z" fill="#ffd84d"/></svg>
+        <b>The demo video will go here</b>
+        <span>About two minutes, showing the core scenario end to end.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(26px,4.5vw,72px);margin-top:30px;align-items:start}
+.method dl{margin:0}
+.method dt{font-weight:700;margin-top:16px}
+.method dt:first-child{margin-top:0}
+.method dd{margin:3px 0 0}
+.people{display:grid;gap:26px}
+.note{background:var(--sheet);border:1.5px solid var(--ink);border-radius:3px;padding:20px 22px;box-shadow:7px 7px 0 -1.5px var(--canary),7px 7px 0 0 var(--ink);margin-right:7px}
+.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.who b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:3px;background:var(--tint);color:var(--ink2)}
+.said{font-size:clamp(19px,1.8vw,22px);line-height:1.42;font-weight:500;margin-bottom:14px}
+.so{margin:0;padding-top:12px;border-top:1px solid var(--rule);font-size:16px}
+.learn{margin-top:clamp(32px,4.5vw,56px)}
+.qs{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px}
+.qs li{border-top:3px solid var(--ink);padding-top:12px}
+@media(max-width:880px){.rgrid,.qs{grid-template-columns:1fr}}
+</style>
+<section class="band" id="research">
+  <div class="wrap">
+    <h2>We listened to the people who reconcile supply reports</h2>
+    <div class="rgrid">
+      <div class="method">
+        <dl>
+          <dt>Who we recruited</dt>
+          <dd>Supply and logistics coordinators, the field staff and warehouse managers who send them reports, and the data officers who merge those reports for managers and donors.</dd>
+          <dt>How we talked to them</dt>
+          <dd>Semi-structured interviews of 30 to 40 minutes, on Zoom or in person, with one interviewer and one note-taker, recorded only with consent.</dd>
+          <dt>What we asked</dt>
+          <dd>About the most recent specific case rather than what usually happens: the last time two reports disagreed, how they decided which to believe, and what they would need to see before acting on a flag. We also asked to see the spreadsheet or message thread they actually use.</dd>
+          <dt>How we found them</dt>
+          <dd>Personal LinkedIn messages and emails to people in logistics roles, and an introduction from each participant to the next.</dd>
+        </dl>
+      </div>
+      <div class="people">
+        <!-- Participant notes. Swap each paraphrase for the participant's exact words from the interview notes
+             (and delete the "Paraphrased" tag). Copy a whole <article> to add another participant. -->
+        <article class="note">
+          <p class="who"><b>Sarah</b><span class="tag">Paraphrased</span></p>
+          <p class="said">Resources come in from a variety of vendors, so one distribution centre is fed by several suppliers at once.</p>
+          <p class="so"><b>What it changed:</b> we drew the supply network as a graph, so many vendors converging on one distribution centre read as a shape instead of a pile of rows.</p>
+        </article>
+        <article class="note">
+          <p class="who"><b>Tom</b><span class="tag">Paraphrased</span></p>
+          <p class="said">Shipments are coordinated over email and on paper records, and staff upload those records into their software by hand.</p>
+          <p class="so"><b>What it changed:</b> Crosscheck reads the records coordinators already have instead of asking anyone to retype them into a standard form.</p>
+        </article>
+      </div>
+    </div>
+    <div class="learn">
+      <h3>What we set out to learn</h3>
+      <ul class="qs">
+        <li>How coordinators decide which report to believe, and what knowledge they draw on.</li>
+        <li>Where wrong numbers come from, and how they are eventually discovered.</li>
+        <li>What a coordinator would need to see before acting on or overriding a flag, and who else they would need to convince.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.sketches{border-top:1.5px solid var(--rule)}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 64px;align-items:end;margin-bottom:30px}
+.shead p{margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.slot{margin:0}
+.slot img{width:100%;border:1.5px solid var(--ink);border-radius:4px}
+.slot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+.ph{aspect-ratio:3/2;border:2px dashed var(--rule);border-radius:4px;display:grid;place-content:center;justify-items:center;gap:6px;padding:16px;text-align:center;background-color:var(--sheet);background-image:linear-gradient(var(--tint) 1px,transparent 1px),linear-gradient(90deg,var(--tint) 1px,transparent 1px);background-size:22px 22px}
+.ph b{font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.ph span{font-size:14px;color:var(--ink2)}
+.slot.wide{grid-column:1/-1}
+.slot.wide .ph{aspect-ratio:4/1}
+@media(max-width:760px){.shead,.sgrid{grid-template-columns:1fr}.slot.wide .ph{aspect-ratio:3/2}}
+</style>
+<section class="band sketches" id="sketches">
+  <div class="wrap">
+    <div class="shead">
+      <h2>Sketches and storyboards</h2>
+      <p>Before writing any code we sketched several ways to show a coordinator where a day's reports stop agreeing, then storyboarded the core scenario before choosing what to build.</p>
+    </div>
+    <!-- Photos and scans: save them into docs/img/ with these exact names and they replace the placeholders
+         automatically. Edit the captions to say what each sketch shows. -->
+    <div class="sgrid">
+      <figure class="slot" data-src="img/sketch-1.jpg" data-alt="Sketch 1">
+        <div class="ph"><b>Photo of sketch 1</b><span>img/sketch-1.jpg</span></div>
+        <figcaption>Sketch 1</figcaption>
+      </figure>
+      <figure class="slot" data-src="img/sketch-2.jpg" data-alt="Sketch 2">
+        <div class="ph"><b>Photo of sketch 2</b><span>img/sketch-2.jpg</span></div>
+        <figcaption>Sketch 2</figcaption>
+      </figure>
+      <figure class="slot" data-src="img/sketch-3.jpg" data-alt="Sketch 3">
+        <div class="ph"><b>Photo of sketch 3</b><span>img/sketch-3.jpg</span></div>
+        <figcaption>Sketch 3</figcaption>
+      </figure>
+      <figure class="slot wide" data-src="img/storyboard.jpg" data-alt="Storyboard of the core scenario">
+        <div class="ph"><b>Photo of the storyboard</b><span>img/storyboard.jpg</span></div>
+        <figcaption>Storyboard of the core scenario</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.protos{background:var(--pinkband)}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,38px);margin-top:30px;align-items:stretch}
+.proto{background:var(--sheet);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column}
+.proto.chosen{border-width:3px}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;min-height:36px}
+.pick{font:800 19px/1 "Barlow Condensed",sans-serif;color:var(--stamp);border:2.5px solid var(--stamp);border-radius:3px;padding:6px 11px;transform:rotate(-4deg)}
+.proto .ph{aspect-ratio:16/10;border-style:solid;border-width:1.5px;background:var(--bg);padding:0;place-content:stretch;position:relative;overflow:hidden}
+.proto .ph .cap{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--ink2);text-align:left}
+.schem{width:100%;height:100%}
+.schem .e{fill:none;stroke:var(--ink2);stroke-width:2.5}
+.schem .r{stroke:var(--stamp);stroke-width:4}
+.schem rect{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.schem .rf{stroke:var(--stamp);stroke-width:3}
+.schem text{font:600 19px "Public Sans",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.schem .lab{font-size:17px;paint-order:stroke;stroke:var(--bg);stroke-width:6px}
+.schem .rl{fill:var(--stamp)}
+.ledger{width:100%;border-collapse:collapse;font-size:14px;align-self:start;font-variant-numeric:tabular-nums}
+.ledger th{text-align:left;font-weight:700;padding:10px 10px 6px;border-bottom:2px solid var(--ink)}
+.ledger td{padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;text-align:left}
+.ledger td:last-child,.ledger th:last-child{text-align:right}
+.ledger .hit td{background:color-mix(in srgb,var(--stamp) 13%,transparent);color:var(--ink)}
+.ledger .hit td:last-child{color:var(--stamp);font-weight:700}
+.proto>p{margin:16px 0 0}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:16px}
+.pc dt{font-weight:700}
+.pc dd{margin:0}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 56px;margin-top:clamp(30px,4vw,48px)}
+.why h3{grid-column:1/-1;margin-bottom:6px}
+.why p{margin:0}
+@media(max-width:840px){.pgrid,.why{grid-template-columns:1fr}.why h3{grid-column:1}}
+@media(max-width:420px){.ledger{font-size:13px}.ledger td,.ledger th{padding-inline:6px}}
+</style>
+<section class="band protos" id="prototypes">
+  <div class="wrap">
+    <h2>Two parallel prototypes, and the one we chose</h2>
+    <!-- Prototype images: save them as docs/img/prototype-a.jpg and docs/img/prototype-b.jpg and they replace the schematics. -->
+    <div class="pgrid">
+      <article class="proto chosen">
+        <div class="ptop"><h3>A. Network map</h3><span class="pick">Chosen</span></div>
+        <figure class="slot" data-src="img/prototype-a.jpg" data-alt="Prototype A, the network map">
+          <div class="ph">
+            <svg class="schem" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <path class="e" d="M100 150 C160 150 160 60 220 60"/><path class="e" d="M100 150 H220"/><path class="e r" d="M100 150 C160 150 160 240 220 240"/>
+              <path class="e" d="M300 60 C340 60 340 35 380 35"/><path class="e" d="M300 60 C340 60 340 110 380 110"/><path class="e" d="M300 150 C340 150 340 185 380 185"/>
+              <rect x="20" y="126" width="80" height="48" rx="6"/><text x="60" y="150">Depot</text>
+              <rect x="220" y="36" width="80" height="48" rx="6"/><text x="260" y="60">Site A</text>
+              <rect x="220" y="126" width="80" height="48" rx="6"/><text x="260" y="150">Site B</text>
+              <rect class="rf" x="220" y="216" width="80" height="48" rx="6"/><text x="260" y="240">Site C</text>
+              <rect x="380" y="13" width="80" height="44" rx="6"/><text x="420" y="35">Post 1</text>
+              <rect x="380" y="88" width="80" height="44" rx="6"/><text x="420" y="110">Post 2</text>
+              <rect x="380" y="163" width="80" height="44" rx="6"/><text x="420" y="185">Post 3</text>
+              <text class="lab" x="150" y="96">80</text><text class="lab" x="160" y="150">60</text><text class="lab rl" x="150" y="210">40 / 38</text>
+            </svg>
+            <span class="cap">Schematic</span>
+          </div>
+        </figure>
+        <p>Sites are nodes and shipments are edges. Every report's number sits on its shipment, and a shipment or site whose reports disagree turns red. Selecting it opens the reports behind it.</p>
+        <dl class="pc">
+          <dt>Worked</dt><dd>Shows where in the network the problem is, and several suppliers feeding one site read at a glance.</dd>
+          <dt>Fell short</dt><dd>The order events happened in is harder to follow, and a large network gets crowded.</dd>
+        </dl>
+      </article>
+      <article class="proto">
+        <div class="ptop"><h3>B. Report ledger</h3></div>
+        <figure class="slot" data-src="img/prototype-b.jpg" data-alt="Prototype B, the report ledger">
+          <div class="ph">
+            <table class="ledger" aria-label="Schematic of the report ledger">
+              <thead><tr><th>Time</th><th>Report</th><th>Shipment</th><th>Kits</th></tr></thead>
+              <tbody>
+                <tr><td>0700</td><td>Dispatch log</td><td>Convoy 21</td><td>80</td></tr>
+                <tr><td>0710</td><td>Dispatch log</td><td>Convoy 22</td><td>60</td></tr>
+                <tr class="hit"><td>0720</td><td>Dispatch log</td><td>Convoy 23</td><td>40</td></tr>
+                <tr class="hit"><td>1030</td><td>SITREP</td><td>Convoy 23</td><td>38</td></tr>
+                <tr><td>1300</td><td>Dispatch log</td><td>To POST_1</td><td>25</td></tr>
+              </tbody>
+            </table>
+            <span class="cap">Schematic</span>
+          </div>
+        </figure>
+        <p>Every report in time order, one row per stated number. Conflicting numbers for the same shipment are pulled side by side, each cited to the report it came from.</p>
+        <dl class="pc">
+          <dt>Worked</dt><dd>A complete audit trail, and familiar to people who already live in spreadsheets.</dd>
+          <dt>Fell short</dt><dd>Where the problem is gets buried in rows, and supplies converging from many vendors don't read as a structure.</dd>
+        </dl>
+      </article>
+    </div>
+    <div class="why">
+      <h3>Why we chose the network map</h3>
+      <p>One of our design goals was to keep the solution visual, so a coordinator can see at a glance where in the network something went wrong. Sarah's point about supplies coming from many vendors settled it: several suppliers feeding one distribution centre is a clear shape on a map and a tangle in a table. We kept the ledger's best quality by making every number on the map trace back to the report and the person it came from.</p>
+      <p>We made a second choice the same way. Instead of a standard form where coordinators type in each shipment, Crosscheck reads the reports they already receive, because Tom described staff re-entering emails and paper records by hand. That streamlines the most tedious part of the job instead of adding another form to it.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.lead2{font-size:clamp(18px,1.6vw,20px);line-height:1.5;max-width:70ch;margin:18px 0 34px}
+.shot{margin:0 11px clamp(36px,5vw,64px) 0}
+.frame{position:relative;border:1.5px solid var(--ink);border-radius:6px;box-shadow:11px 11px 0 -1.5px var(--canary),11px 11px 0 0 var(--ink)}
+.frame img{width:100%;border-radius:5px}
+.pin{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--canary);color:var(--paperink);border:2px solid var(--paperink);font:800 16px/28px "Public Sans",sans-serif;text-align:center}
+.pins{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;font-size:15px}
+.pins li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.pins li>span{width:28px;height:28px;border-radius:50%;background:var(--canary);color:var(--paperink);border:2px solid var(--paperink);font:800 14px/24px "Public Sans",sans-serif;text-align:center}
+.goal{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);padding:clamp(26px,3.6vw,42px) 0;border-top:1.5px solid var(--rule);align-items:center}
+.goal h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.st{font:700 14px/1 "Public Sans",sans-serif;padding:7px 10px;border-radius:3px;white-space:nowrap}
+.st.met{background:var(--ink);color:var(--bg)}
+.st.part{background:var(--canary);color:var(--paperink)}
+.goal p{margin:0 0 12px}
+.goal p:last-child{margin:0}
+.ev{margin:0}
+.ev img{width:100%;border:1.5px solid var(--ink);border-radius:4px}
+.ev.narrow img{max-width:340px}
+.ev figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+.cli{margin:0;background:#0a0c22;color:#e6e9ff;font:13.5px/1.65 "IBM Plex Mono",ui-monospace,monospace;padding:16px 18px;border-radius:4px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.cli .p{color:#ffd84d}.cli .f{color:#ff8a95}
+@media(max-width:880px){.goal{grid-template-columns:1fr}.pins{grid-template-columns:1fr}}
+@media(max-width:600px){.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:13px;line-height:20px}.shot{margin-right:9px}.frame{box-shadow:9px 9px 0 -1.5px var(--canary),9px 9px 0 0 var(--ink)}}
+</style>
+<section class="band" id="goals">
+  <div class="wrap">
+    <h2>How the final system meets our design goals</h2>
+    <p class="lead2">The final system is a web dashboard backed by a Python pipeline. Three language-model readers pull sites, shipments and counts out of each report, a majority vote keeps what at least two of them agree on, and a conservation check flags the numbers that can't be right. Here it is on the medical-kit day.</p>
+    <figure class="shot">
+      <div class="frame">
+        <img src="img/dashboard.webp" width="1600" height="1574" alt="The Crosscheck dashboard after building the medical-kit demo. The left panel holds the uploaded reports and demo list, the centre shows the supply network with the DEPOT to BASE_C shipment in red labelled 38 / 40, and the right panel lists the readers, the two disagreements and who reported each number.">
+        <span class="pin" style="left:8.5%;top:12%">1</span>
+        <span class="pin" style="left:36.5%;top:35.5%">2</span>
+        <span class="pin" style="left:82%;top:50.5%">3</span>
+      </div>
+      <figcaption>
+        <ol class="pins">
+          <li><span>1</span>Drop in report files or pick one of the demo days.</li>
+          <li><span>2</span>The supply network. A shipment or site whose reports disagree turns red.</li>
+          <li><span>3</span>What each reader found, every disagreement with both numbers and who said each, and anything dropped.</li>
+        </ol>
+      </figcaption>
+    </figure>
+
+    <article class="goal">
+      <div>
+        <h3>See where in the network something went wrong <span class="st met">Met</span></h3>
+        <p><b>In the final system.</b> Every report becomes part of one supply network. A shipment or site whose reports give different numbers turns red, so the one convoy that needs attention stands out from everything that agrees.</p>
+        <p><b>Could be better.</b> Red still means "these reports disagree", not "this report is wrong", because the conservation check's verdicts aren't drawn on the graph yet. The depot's opening and closing counts also show up as a disagreement, even though they describe different times of day.</p>
+      </div>
+      <figure class="ev"><img src="img/dashboard-graph.webp" width="1100" height="979" alt="Close-up of the supply network: the DEPOT node and its shipment to BASE_C are red, labelled 38 / 40, while the other shipments are grey."></figure>
+    </article>
+
+    <article class="goal">
+      <div>
+        <h3>Work with the records coordinators already get <span class="st part">Partly met</span></h3>
+        <p><b>In the final system.</b> Coordinators drop in the reports they already have, any mix of files, and the three readers pull out the sites, shipments and counts. Nobody retypes a shipment into a form.</p>
+        <p><b>Could be better.</b> Only text files (.txt, .md and .log) are read so far, not spreadsheets, PDFs or photos of paper forms. Site nicknames, late corrections and shipments going backwards still confuse it, which our water radio log demo shows on purpose.</p>
+      </div>
+      <figure class="ev narrow"><img src="img/dashboard-upload.webp" width="480" height="540" alt="The upload panel with three report files loaded: dispatch_log.txt, driver_manifests.txt and receiving_sitrep.txt, above the build graph button."></figure>
+    </article>
+
+    <article class="goal">
+      <div>
+        <h3>Trace every number back to a report <span class="st met">Met</span></h3>
+        <p><b>In the final system.</b> The side panel lists what each reader found, what was dropped and why, and every kept claim with the person who reported it. A disagreement shows both numbers and who said each, so the coordinator knows who to call.</p>
+        <p><b>Could be better.</b> A number doesn't yet link to the exact line of the report it came from; the raw files open in a separate viewer.</p>
+      </div>
+      <figure class="ev narrow"><img src="img/dashboard-panel.webp" width="556" height="526" alt="The side panel. Disagreements: DEPOT to BASE_C is 38 by SPC Grant versus 40 by SFC Ortega, and DEPOT stock is 120 versus 300. Nothing was dropped."></figure>
+    </article>
+
+    <article class="goal">
+      <div>
+        <h3>Question the report, not the person <span class="st part">Partly met</span></h3>
+        <p><b>In the final system.</b> The conservation check separates claims that can't be right from ties the reports can't settle. On the medical-kit day it flags the 38-kit receipt, because the depot's own books say 40 left. When a driver says 60 and a gate counts 58 with nothing else to go on, it reports a tie and a range of 58 to 60 instead of blaming either one.</p>
+        <p><b>Could be better.</b> These verdicts only reach the JSON output and the command line so far, not the dashboard. A flag also still names the person who sent the report, which risks pinning the blame on field staff when the cause was a recall or a dented can.</p>
+      </div>
+      <figure class="ev">
+        <pre class="cli"><span class="p">$</span> python -m orb.estimate graph.json
+  L1 check (conservation; flagged if off by more than 0.5):
+    correctable k = 0 (no worst-case guarantee on this graph), rank 19/19
+    <span class="f">flagged</span>     c5: edge DEPOT-&gt;BASE_C = 38 (SPC Grant), the network says 40</pre>
+        <figcaption>The conservation check on the medical-kit day, from the command line.</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<style>
+.testing{background:var(--tint)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(26px,4.5vw,72px);margin-top:30px;align-items:start}
+.tl{list-style:none;padding:0;margin:14px 0 0}
+.tl li{padding:12px 0;border-bottom:1px solid var(--rule)}
+.tl li:first-child{padding-top:0}
+.todo{border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:4px;padding:14px 16px;color:var(--ink2);background:var(--bg)}
+.tl li.todo{margin-top:14px}
+.finds{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.finds b{color:var(--ink)}
+.next{margin-top:clamp(32px,4.5vw,56px);background:var(--sheet);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(20px,3vw,34px)}
+.next ul{margin:14px 0 0;padding-left:22px;columns:2;column-gap:56px}
+.next li{break-inside:avoid;margin-bottom:12px}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}.next ul{columns:1}}
+</style>
+<section class="band testing" id="testing">
+  <div class="wrap">
+    <h2>What testing showed, and what we'd change next</h2>
+    <div class="tgrid">
+      <div>
+        <h3>How we tested</h3>
+        <ul class="tl">
+          <li><b>Two cognitive walkthroughs</b> of our first prototype, noting every place a participant hesitated or got stuck, and why.</li>
+          <li><b>The in-class demo</b> on November 17, with live feedback from course staff and classmates.</li>
+          <li><b>Feedback sessions</b> on December 1 and 3.</li>
+          <li class="todo"><b>Usability tests of the final system:</b> add who took part, how many people, and the tasks they tried.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What we found</h3>
+        <!-- Replace each placeholder with a finding: what participants did, where they hesitated, and why. -->
+        <ul class="finds">
+          <li class="todo"><b>Finding 1.</b> What participants did, where they hesitated or got stuck, and why.</li>
+          <li class="todo"><b>Finding 2.</b> What participants did, where they hesitated or got stuck, and why.</li>
+          <li class="todo"><b>Finding 3.</b> What participants did, where they hesitated or got stuck, and why.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="next">
+      <h3>What we would change next</h3>
+      <ul>
+        <li>Draw the conservation check on the graph: mark the reports that can't be right, mark ties the reports can't settle, and show a range where a number can't be pinned down.</li>
+        <li>Stop treating a site's opening and closing counts as a disagreement.</li>
+        <li>Handle site nicknames, late corrections and shipments that go backwards.</li>
+        <li>Read spreadsheets, PDFs and photos of paper forms, not just text files.</li>
+        <li>Word every flag around the report rather than the reporter, so field staff aren't blamed for a recall or a dented can.</li>
+        <li>Link each number to the line of the report it came from.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--band);color:var(--bandink)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px 64px;align-items:start}
+.fgrid p{margin:0 0 6px;font-size:15px}
+.fgrid p.fmark{font:800 clamp(46px,6vw,76px)/.88 "Barlow Condensed",sans-serif;letter-spacing:-.025em;margin:0 0 14px}
+.team{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
+.team li{border-top:3px solid var(--bandink);padding-top:10px;font-size:15px}
+.team b{display:block;font-size:17px;margin-bottom:2px}
+@media(max-width:880px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:600px){.team{grid-template-columns:1fr}}
+</style>
+<footer class="band foot">
+  <div class="wrap fgrid">
+    <div>
+      <p class="fmark">Crosscheck</p>
+      <p>CS 188 Human-Computer Interaction, UCLA, fall 2026.</p>
+      <p><a href="https://github.com/ucla-cs188-fall26/defense-logistics">github.com/ucla-cs188-fall26/defense-logistics</a></p>
+    </div>
+    <ul class="team" aria-label="Team">
+      <li><b>Aarav Maheshwari</b>Recruiting and research synthesis</li>
+      <li><b>Sahil Sheth</b>Interaction design and usability testing</li>
+      <li><b>Vlad Plyushchenko</b>Reconciliation logic and technical prototype</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+  // Photo slots: show docs/img/<name> if the file exists, otherwise keep the placeholder.
+  for (const fig of document.querySelectorAll('.slot[data-src]')) {
+    const img = new Image();
+    img.alt = fig.dataset.alt || '';
+    img.decoding = 'async';
+    img.onload = () => { fig.querySelector('.ph')?.remove(); fig.prepend(img); fig.classList.add('has-img'); };
+    img.src = fig.dataset.src;
+  }
+
+  // Demo video: embed whatever YouTube link or ID is in data-youtube.
+  const video = document.getElementById('video');
+  const raw = (video?.dataset.youtube || '').trim();
+  const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/) || raw.match(/^([\w-]{11})$/);
+  if (m) {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + m[1];
+    f.title = 'Crosscheck demo video';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    f.allowFullscreen = true;
+    f.loading = 'lazy';
+    video.replaceChildren(f);
+    video.classList.add('has-video');
+  }
+
+  // Hero network: the medical-kit day from the demo data.
+  const net = document.getElementById('net');
+  const SITES = {
+    DEPOT: { wide: ['opened 300', 'closed 120'], tall: ['opened 300', 'closed 120'] },
+    BASE_A: { wide: ['140 on hand'], tall: ['140 kits'] },
+    BASE_B: { wide: ['105 on hand'], tall: ['105 kits'] },
+    BASE_C: { wide: ['72 on hand'], tall: ['72 kits'], flag: true },
+    POST_1: { wide: ['55 on hand'], tall: ['55 kits'] },
+    POST_2: { wide: ['44 on hand'], tall: ['44 kits'] },
+    POST_3: { wide: ['30 on hand'], tall: ['30 kits'] },
+  };
+  const SHIPS = [
+    { a: 'DEPOT', b: 'BASE_A', chips: [['80', 'all']] },
+    { a: 'DEPOT', b: 'BASE_B', chips: [['60', 'all']] },
+    { a: 'DEPOT', b: 'BASE_C', chips: [['40', 'log'], ['40 → 38', 'man'], ['38', 'sit']], flag: true },
+    { a: 'BASE_A', b: 'POST_1', chips: [['25', 'all']] },
+    { a: 'BASE_A', b: 'POST_2', chips: [['20', 'all']] },
+    { a: 'BASE_B', b: 'POST_3', chips: [['15', 'all']] },
+  ];
+  const WIDE = { DEPOT: [0, .5], BASE_A: [.47, .11], BASE_B: [.47, .5], BASE_C: [.47, .87], POST_1: [1, 0], POST_2: [1, .24], POST_3: [1, .5] };
+  const TALL = { DEPOT: [.67, 0], BASE_A: [.1675, .5], BASE_B: [.67, .5], BASE_C: [1, .5], POST_1: [0, 1], POST_2: [.335, 1], POST_3: [.67, 1] };
+
+  const bez = (p0, p1, p2, p3, t) => {
+    const u = 1 - t;
+    return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+            u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]];
+  };
+  const chipW = s => Math.round(18 + s.length * 8.4);
+
+  const draw = () => {
+    const W = net.clientWidth, H = net.clientHeight;
+    if (!W || !H) return;
+    const tall = W < 560;
+    const pos = tall ? TALL : WIDE;
+    const mx = tall ? 44 : 74, my = 42;
+    const small = tall ? Math.max(62, Math.min(80, Math.floor((W - 2 * mx) / 3 - 6))) : 128;
+    const cw = id => tall ? (id === 'DEPOT' ? 112 : small) : 128;
+    const ch = id => id === 'DEPOT' ? 62 : 50;
+    const nameCls = tall && small < 72 ? 'name sm' : 'name';
+    const at = {};
+    for (const id in SITES) {
+      const [fx, fy] = pos[id];
+      at[id] = [mx + fx * (W - 2 * mx), my + fy * (H - 2 * my)];
+    }
+    let edges = '', chips = '', cards = '', stamp = '';
+    const chip = (x, y, label, kind) => {
+      const w = chipW(label);
+      return `<g class="chip ${kind}"><rect x="${(x - w / 2).toFixed(1)}" y="${(y - 12).toFixed(1)}" width="${w}" height="24" rx="4"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle">${label}</text></g>`;
+    };
+    for (const s of SHIPS) {
+      const [ax, ay] = at[s.a], [bx, by] = at[s.b];
+      let p0, p1, p2, p3;
+      if (tall) {
+        p0 = [ax, ay + ch(s.a) / 2]; p3 = [bx, by - ch(s.b) / 2];
+        const d = (p3[1] - p0[1]) / 2;
+        p1 = [p0[0], p0[1] + d]; p2 = [p3[0], p3[1] - d];
+      } else {
+        p0 = [ax + cw(s.a) / 2, ay]; p3 = [bx - cw(s.b) / 2, by];
+        const d = (p3[0] - p0[0]) / 2;
+        p1 = [p0[0] + d, p0[1]]; p2 = [p3[0] - d, p3[1]];
+      }
+      edges += `<path class="edge${s.flag ? ' flag' : ''}" d="M${p0} C${p1} ${p2} ${p3}"/>`;
+      if (s.flag && tall) {
+        const [x, y] = bez(p0, p1, p2, p3, .72);
+        chips += chip(Math.min(x, W - 8 - chipW('40 / 38') / 2), y, '40 / 38', 'one');
+      } else if (s.flag) {
+        const [x, y] = bez(p0, p1, p2, p3, .6);
+        s.chips.forEach(([label, kind], i) => { chips += chip(x, y + (i - 1) * 30, label, kind); });
+      } else {
+        const [x, y] = bez(p0, p1, p2, p3, .5);
+        chips += chip(x, y, s.chips[0][0], 'all');
+      }
+    }
+    for (const id in SITES) {
+      const [x, y] = at[id], w = cw(id), h = ch(id), lines = SITES[id][tall ? 'tall' : 'wide'];
+      const top = y - h / 2;
+      cards += `<rect class="card${SITES[id].flag ? ' flag' : ''}" x="${(x - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w}" height="${h}" rx="6"/>`;
+      cards += `<text class="${nameCls}" x="${x.toFixed(1)}" y="${(top + 21).toFixed(1)}" text-anchor="middle">${id}</text>`;
+      lines.forEach((t, i) => { cards += `<text class="sub" x="${x.toFixed(1)}" y="${(top + 39 + i * 16).toFixed(1)}" text-anchor="middle">${t}</text>`; });
+    }
+    if (!tall) {
+      const [cx, cy] = at.BASE_C, left = cx + cw('BASE_C') / 2 + 18, right = W - 12;
+      const room = right - left;
+      if (room >= 150) {
+        const sw = Math.min(204, room), sh = Math.round(sw * .3), fs = Math.round(sw * .136);
+        const sx = left + room / 2;
+        stamp = `<g transform="rotate(-6 ${sx.toFixed(1)} ${cy.toFixed(1)})"><g class="stamp">` +
+          `<rect x="${(sx - sw / 2).toFixed(1)}" y="${(cy - sh / 2).toFixed(1)}" width="${sw}" height="${sh}" rx="5" stroke-width="3"/>` +
+          `<rect x="${(sx - sw / 2 + 5).toFixed(1)}" y="${(cy - sh / 2 + 5).toFixed(1)}" width="${sw - 10}" height="${sh - 10}" rx="3" stroke-width="1.2"/>` +
+          `<text x="${sx.toFixed(1)}" y="${(cy + fs * .36).toFixed(1)}" text-anchor="middle" font-size="${fs}">DOESN'T ADD UP</text></g></g>`;
+      }
+    }
+    net.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${edges}${cards}${chips}${stamp}</svg>`;
+  };
+  const netObserver = new ResizeObserver(draw);
+  netObserver.observe(net);
+  if (document.fonts) document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
