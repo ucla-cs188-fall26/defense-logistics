@@ -1,0 +1,384 @@
+{
+  "nodes": [
+    {
+      "id": "BASE_A"
+    },
+    {
+      "id": "BASE_B"
+    },
+    {
+      "id": "DEPOT"
+    },
+    {
+      "id": "POST_1"
+    },
+    {
+      "id": "POST_2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "BASE_A",
+      "to": "POST_1"
+    },
+    {
+      "id": "e1",
+      "from": "BASE_A",
+      "to": "POST_2"
+    },
+    {
+      "id": "e2",
+      "from": "DEPOT",
+      "to": "BASE_A"
+    },
+    {
+      "id": "e3",
+      "from": "DEPOT",
+      "to": "BASE_B"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "type": "edge",
+      "ref": "e0",
+      "value": 45.0,
+      "source": "BASE_A dispatch",
+      "weight": 1.0
+    },
+    {
+      "id": "c1",
+      "type": "edge",
+      "ref": "e1",
+      "value": 30.0,
+      "source": "BASE_A dispatch",
+      "weight": 1.0
+    },
+    {
+      "id": "c2",
+      "type": "edge",
+      "ref": "e2",
+      "value": 80.0,
+      "source": "DEPOT dispatch",
+      "weight": 1.0
+    },
+    {
+      "id": "c3",
+      "type": "edge",
+      "ref": "e3",
+      "value": 58.0,
+      "source": "SGT Dunn (BASE_B receiving)",
+      "weight": 1.0
+    },
+    {
+      "id": "c4",
+      "type": "edge",
+      "ref": "e3",
+      "value": 60.0,
+      "source": "DEPOT dispatch",
+      "weight": 1.0
+    },
+    {
+      "id": "c5",
+      "type": "node",
+      "ref": "BASE_A",
+      "value": 185.0,
+      "source": "BASE_A CO",
+      "weight": 1.0
+    },
+    {
+      "id": "c6",
+      "type": "node",
+      "ref": "BASE_B",
+      "value": 100.0,
+      "source": "BASE_B CO",
+      "weight": 1.0
+    },
+    {
+      "id": "c7",
+      "type": "node",
+      "ref": "DEPOT",
+      "value": 740.0,
+      "source": "SGT Price (DEPOT duty officer)",
+      "weight": 1.0
+    },
+    {
+      "id": "c8",
+      "type": "node",
+      "ref": "POST_1",
+      "value": 105.0,
+      "source": "POST_1",
+      "weight": 1.0
+    },
+    {
+      "id": "c9",
+      "type": "node",
+      "ref": "POST_2",
+      "value": 60.0,
+      "source": "POST_2",
+      "weight": 1.0
+    }
+  ],
+  "dropped": [],
+  "agents": {
+    "scout": {
+      "sites": [
+        "DEPOT",
+        "BASE_A",
+        "BASE_B",
+        "POST_1",
+        "POST_2"
+      ],
+      "stocks": [
+        {
+          "site": "DEPOT",
+          "value": 740.0,
+          "reporter": "SGT Price (DEPOT duty officer)"
+        },
+        {
+          "site": "BASE_A",
+          "value": 185.0,
+          "reporter": "BASE_A CO"
+        },
+        {
+          "site": "BASE_B",
+          "value": 100.0,
+          "reporter": "BASE_B CO"
+        },
+        {
+          "site": "POST_1",
+          "value": 105.0,
+          "reporter": "POST_1"
+        },
+        {
+          "site": "POST_2",
+          "value": 60.0,
+          "reporter": "POST_2"
+        }
+      ],
+      "transfers": [
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 60.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "SPC Lee (BASE_A receiving)"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 58.0,
+          "reporter": "SGT Dunn (BASE_B receiving)"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "POST_1"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "POST_2"
+        }
+      ]
+    },
+    "receiver": {
+      "sites": [
+        "DEPOT",
+        "BASE_A",
+        "BASE_B",
+        "POST_1",
+        "POST_2"
+      ],
+      "stocks": [
+        {
+          "site": "DEPOT",
+          "value": 740.0,
+          "reporter": "SGT Price (DEPOT duty officer)"
+        },
+        {
+          "site": "BASE_A",
+          "value": 185.0,
+          "reporter": "BASE_A CO"
+        },
+        {
+          "site": "BASE_B",
+          "value": 100.0,
+          "reporter": "BASE_B CO"
+        },
+        {
+          "site": "POST_1",
+          "value": 105.0,
+          "reporter": "POST_1"
+        },
+        {
+          "site": "POST_2",
+          "value": 60.0,
+          "reporter": "POST_2"
+        }
+      ],
+      "transfers": [
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 60.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "SPC Lee (BASE_A receiving)"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 58.0,
+          "reporter": "SGT Dunn (BASE_B receiving)"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "POST_1"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "POST_2"
+        }
+      ]
+    },
+    "auditor": {
+      "sites": [
+        "DEPOT",
+        "BASE_A",
+        "BASE_B",
+        "POST_1",
+        "POST_2"
+      ],
+      "stocks": [
+        {
+          "site": "DEPOT",
+          "value": 740.0,
+          "reporter": "SGT Price (DEPOT duty officer)"
+        },
+        {
+          "site": "BASE_A",
+          "value": 185.0,
+          "reporter": "BASE_A CO"
+        },
+        {
+          "site": "BASE_B",
+          "value": 100.0,
+          "reporter": "BASE_B CO"
+        },
+        {
+          "site": "POST_1",
+          "value": 105.0,
+          "reporter": "POST_1"
+        },
+        {
+          "site": "POST_2",
+          "value": 60.0,
+          "reporter": "POST_2"
+        }
+      ],
+      "transfers": [
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 60.0,
+          "reporter": "DEPOT dispatch"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_A",
+          "value": 80.0,
+          "reporter": "SPC Lee (BASE_A receiving)"
+        },
+        {
+          "from_site": "DEPOT",
+          "to_site": "BASE_B",
+          "value": 58.0,
+          "reporter": "SGT Dunn (BASE_B receiving)"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "BASE_A dispatch"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_1",
+          "value": 45.0,
+          "reporter": "POST_1"
+        },
+        {
+          "from_site": "BASE_A",
+          "to_site": "POST_2",
+          "value": 30.0,
+          "reporter": "POST_2"
+        }
+      ]
+    }
+  }
+}

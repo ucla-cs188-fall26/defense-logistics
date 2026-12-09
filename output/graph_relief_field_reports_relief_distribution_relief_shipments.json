@@ -1,0 +1,768 @@
+{
+  "nodes": [
+    {
+      "id": "DC_NORTH",
+      "initial": 300.0,
+      "sinks": "none"
+    },
+    {
+      "id": "DC_SOUTH",
+      "initial": 200.0,
+      "sinks": "none"
+    },
+    {
+      "id": "REGIONAL_HUB",
+      "initial": 5000.0,
+      "sinks": "none"
+    },
+    {
+      "id": "SHELTER_BAYVIEW",
+      "initial": 50.0,
+      "sinks": "none"
+    },
+    {
+      "id": "SHELTER_HILLCREST",
+      "initial": 40.0,
+      "sinks": "none"
+    },
+    {
+      "id": "SHELTER_PINEWOOD",
+      "initial": 30.0,
+      "sinks": "none"
+    },
+    {
+      "id": "SHELTER_RIVERSIDE",
+      "initial": 60.0,
+      "sinks": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "DC_NORTH",
+      "to": "SHELTER_HILLCREST"
+    },
+    {
+      "id": "e1",
+      "from": "DC_NORTH",
+      "to": "SHELTER_RIVERSIDE"
+    },
+    {
+      "id": "e2",
+      "from": "DC_SOUTH",
+      "to": "SHELTER_BAYVIEW"
+    },
+    {
+      "id": "e3",
+      "from": "DC_SOUTH",
+      "to": "SHELTER_PINEWOOD"
+    },
+    {
+      "id": "e4",
+      "from": "REGIONAL_HUB",
+      "to": "DC_NORTH"
+    },
+    {
+      "id": "e5",
+      "from": "REGIONAL_HUB",
+      "to": "DC_SOUTH"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T10:25:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0043",
+      "weight": 1.0
+    },
+    {
+      "id": "c1",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": "2026-11-02T09:50:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0040",
+      "weight": 1.0
+    },
+    {
+      "id": "c2",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": "2026-11-02T09:50:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c3",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": "2026-11-02T09:50:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c4",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T09:50:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c5",
+      "type": "edge",
+      "ref": "e0",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": "2026-11-02T09:50:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0014",
+      "weight": 1.0
+    },
+    {
+      "id": "c6",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T09:35:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0037",
+      "weight": 1.0
+    },
+    {
+      "id": "c7",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": "2026-11-02T09:00:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0034",
+      "weight": 1.0
+    },
+    {
+      "id": "c8",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": "2026-11-02T09:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c9",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": "2026-11-02T09:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c10",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T09:00:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0013",
+      "weight": 1.0
+    },
+    {
+      "id": "c11",
+      "type": "edge",
+      "ref": "e1",
+      "value": 400.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": "2026-11-02T09:00:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c12",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T11:10:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0049",
+      "weight": 1.0
+    },
+    {
+      "id": "c13",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": "2026-11-02T10:40:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0046",
+      "weight": 1.0
+    },
+    {
+      "id": "c14",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": "2026-11-02T10:40:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c15",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": "2026-11-02T10:40:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c16",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T10:40:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0017",
+      "weight": 1.0
+    },
+    {
+      "id": "c17",
+      "type": "edge",
+      "ref": "e2",
+      "value": 300.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": "2026-11-02T10:40:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0016",
+      "weight": 1.0
+    },
+    {
+      "id": "c18",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T12:15:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0055",
+      "weight": 1.0
+    },
+    {
+      "id": "c19",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": "2026-11-02T11:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0052",
+      "weight": 1.0
+    },
+    {
+      "id": "c20",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": "2026-11-02T11:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c21",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": "2026-11-02T11:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c22",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T11:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0019",
+      "weight": 1.0
+    },
+    {
+      "id": "c23",
+      "type": "edge",
+      "ref": "e3",
+      "value": 250.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": "2026-11-02T11:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c24",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T07:55:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0028",
+      "weight": 1.0
+    },
+    {
+      "id": "c25",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": "2026-11-02T06:45:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0022",
+      "weight": 1.0
+    },
+    {
+      "id": "c26",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": "2026-11-02T06:45:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c27",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": "2026-11-02T06:45:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c28",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": "2026-11-02T06:45:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c29",
+      "type": "edge",
+      "ref": "e4",
+      "value": 1200.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": "2026-11-02T06:45:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0008",
+      "weight": 1.0
+    },
+    {
+      "id": "c30",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "receiver",
+      "timestamp": [
+        "2026-11-02T08:30:00Z",
+        "2026-11-02T14:05:00Z"
+      ],
+      "n_events": 2,
+      "record_id": [
+        "relief_field_reports-L0031",
+        "relief_field_reports-L0061"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "c31",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "sender",
+      "timestamp": [
+        "2026-11-02T07:10:00Z",
+        "2026-11-02T13:40:00Z"
+      ],
+      "n_events": 2,
+      "record_id": [
+        "relief_field_reports-L0025",
+        "relief_field_reports-L0058"
+      ],
+      "weight": 0.5
+    },
+    {
+      "id": "c32",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_received",
+      "timestamp": [
+        "2026-11-02T07:10:00Z",
+        "2026-11-02T13:40:00Z"
+      ],
+      "n_events": 2,
+      "weight": 1.0
+    },
+    {
+      "id": "c33",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "shipment_sent",
+      "timestamp": [
+        "2026-11-02T07:10:00Z",
+        "2026-11-02T13:40:00Z"
+      ],
+      "n_events": 2,
+      "weight": 1.0
+    },
+    {
+      "id": "c34",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "receiver",
+      "timestamp": [
+        "2026-11-02T07:10:00Z",
+        "2026-11-02T13:40:00Z"
+      ],
+      "n_events": 2,
+      "record_id": [
+        "relief_shipments-L0011",
+        "relief_shipments-L0021"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "c35",
+      "type": "edge",
+      "ref": "e5",
+      "value": 1300.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "sender",
+      "timestamp": [
+        "2026-11-02T07:10:00Z",
+        "2026-11-02T13:40:00Z"
+      ],
+      "n_events": 2,
+      "record_id": [
+        "relief_shipments-L0010",
+        "relief_shipments-L0020"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "c36",
+      "type": "node",
+      "ref": "DC_NORTH",
+      "value": 750.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:35:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0070",
+      "weight": 1.0
+    },
+    {
+      "id": "c37",
+      "type": "node",
+      "ref": "DC_NORTH",
+      "value": 750.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c38",
+      "type": "node",
+      "ref": "DC_NORTH",
+      "value": 750.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0023",
+      "weight": 1.0
+    },
+    {
+      "id": "c39",
+      "type": "node",
+      "ref": "DC_SOUTH",
+      "value": 950.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:38:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0073",
+      "weight": 1.0
+    },
+    {
+      "id": "c40",
+      "type": "node",
+      "ref": "DC_SOUTH",
+      "value": 950.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c41",
+      "type": "node",
+      "ref": "DC_SOUTH",
+      "value": 950.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c42",
+      "type": "node",
+      "ref": "REGIONAL_HUB",
+      "value": 2500.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0067",
+      "weight": 1.0
+    },
+    {
+      "id": "c43",
+      "type": "node",
+      "ref": "REGIONAL_HUB",
+      "value": 2500.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c44",
+      "type": "node",
+      "ref": "REGIONAL_HUB",
+      "value": 2500.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0022",
+      "weight": 1.0
+    },
+    {
+      "id": "c45",
+      "type": "node",
+      "ref": "SHELTER_BAYVIEW",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:48:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0082",
+      "weight": 1.0
+    },
+    {
+      "id": "c46",
+      "type": "node",
+      "ref": "SHELTER_BAYVIEW",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c47",
+      "type": "node",
+      "ref": "SHELTER_BAYVIEW",
+      "value": 350.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c48",
+      "type": "node",
+      "ref": "SHELTER_HILLCREST",
+      "value": 590.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:45:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0079",
+      "weight": 1.0
+    },
+    {
+      "id": "c49",
+      "type": "node",
+      "ref": "SHELTER_HILLCREST",
+      "value": 590.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c50",
+      "type": "node",
+      "ref": "SHELTER_HILLCREST",
+      "value": 590.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0026",
+      "weight": 1.0
+    },
+    {
+      "id": "c51",
+      "type": "node",
+      "ref": "SHELTER_PINEWOOD",
+      "value": 280.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:52:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0085",
+      "weight": 1.0
+    },
+    {
+      "id": "c52",
+      "type": "node",
+      "ref": "SHELTER_PINEWOOD",
+      "value": 280.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c53",
+      "type": "node",
+      "ref": "SHELTER_PINEWOOD",
+      "value": 280.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0028",
+      "weight": 1.0
+    },
+    {
+      "id": "c54",
+      "type": "node",
+      "ref": "SHELTER_RIVERSIDE",
+      "value": 460.0,
+      "source": "tests/fixtures/relief/relief_field_reports.txt",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:42:00Z",
+      "n_events": 1,
+      "record_id": "relief_field_reports-L0076",
+      "weight": 1.0
+    },
+    {
+      "id": "c55",
+      "type": "node",
+      "ref": "SHELTER_RIVERSIDE",
+      "value": 460.0,
+      "source": "tests/fixtures/relief/relief_distribution.csv",
+      "channel": "eod_on_hand",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c56",
+      "type": "node",
+      "ref": "SHELTER_RIVERSIDE",
+      "value": 460.0,
+      "source": "tests/fixtures/relief/relief_shipments.jsonl",
+      "channel": "closing",
+      "timestamp": "2026-11-02T17:30:00Z",
+      "n_events": 1,
+      "record_id": "relief_shipments-L0025",
+      "weight": 1.0
+    }
+  ]
+}
