@@ -5,6 +5,8 @@ number, receivers count a different one, and someone always sends a correction a
 project takes those raw reports and turns them into one graph of the supply network: which
 sites exist, what moved between them, and what each site says it has.
 
+<img src="docs/img/CrossCheck — Logo.png" alt="CrossCheck logo" width="200">
+
 ## What's here
 
 - `graph_builder.py` — the V1 graph builder. Three LLM "agents" (Scout, Receiver, Auditor)
