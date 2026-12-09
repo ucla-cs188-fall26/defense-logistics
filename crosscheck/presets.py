@@ -37,6 +37,15 @@ PRESET_KINDS = ("clean", "corruption", "correlated", "overload", "leak", "merge"
 # radio and field reports, JSON lines) come first.
 PRESETS: list[dict] = [
     {
+        "id": "relief-three-formats",
+        "tag": "disaster relief distribution",
+        "kind": "merge",
+        "name": "Disaster relief — three formats",
+        "files": ["relief/relief_field_reports.txt", "relief/relief_distribution.csv", "relief/relief_shipments.jsonl"],
+        "sinks": "none",
+        "caption": "Relief kits from a regional hub through two distribution centers to four shelters. One shelter overstates its end-of-day count.",
+    },
+    {
         "id": "supply-three-formats",
         "tag": "multi-format merge",
         "kind": "merge",
@@ -85,6 +94,20 @@ PRESETS: list[dict] = [
         "caption": "Three flags, all tracing to the same source. A broken process, not three mistakes.",
     },
     {
+        "id": "fuel-past-guarantee",
+        "tag": "too much corruption — system says so",
+        "kind": "overload",
+        "name": "Past the guarantee",
+        "files": ["fuel/fuel_F_overcorrupted.csv"],
+        "sinks": "none",
+        "caption": "Four bad claims on a network that can provably survive one. It fails, and we predicted how.",
+    },
+]
+
+# Not shown in the demo panel; kept runnable so scripts/benchmark_estimators.py
+# and docs/benchmark.json still cover the same ten scenarios.
+ARCHIVED_PRESETS: list[dict] = [
+    {
         "id": "fuel-consumption",
         "tag": "known consumption",
         "kind": "mode",
@@ -101,15 +124,6 @@ PRESETS: list[dict] = [
         "files": ["fuel/fuel_E_consumption.csv"],
         "sinks": "known",
         "caption": "Same file as above. Burn meters become claims, so the meter gets flagged instead of the stock count.",
-    },
-    {
-        "id": "fuel-past-guarantee",
-        "tag": "too much corruption — system says so",
-        "kind": "overload",
-        "name": "Past the guarantee",
-        "files": ["fuel/fuel_F_overcorrupted.csv"],
-        "sinks": "none",
-        "caption": "Four bad claims on a network that can provably survive one. It fails, and we predicted how.",
     },
     {
         "id": "water-find-the-loss",
@@ -140,7 +154,7 @@ PRESETS: list[dict] = [
     },
 ]
 
-_BY_ID = {p["id"]: p for p in PRESETS}
+_BY_ID = {p["id"]: p for p in (*PRESETS, *ARCHIVED_PRESETS)}
 
 
 def get_preset(preset_id: str) -> dict:

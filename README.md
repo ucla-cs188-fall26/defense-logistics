@@ -182,7 +182,7 @@ python -m crosscheck.demo tests/fixtures/fuel/fuel_B_two_corruptions.csv        
 python -m crosscheck.demo tests/fixtures/medical/*.csv tests/fixtures/medical/*.txt \
                    tests/fixtures/medical/*.jsonl                                  # merge several
 python -m crosscheck.demo tests/fixtures/water/water_A_leak_only.csv --sinks unknown      # leak search
-python -m crosscheck.demo_json --preset water-lie-or-leak                                 # any preset, as JSON
+python -m crosscheck.demo_json --preset relief-three-formats                                # any preset, as JSON
 python -m crosscheck.presets --json                                                       # list presets
 ```
 

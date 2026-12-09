@@ -1,0 +1,86 @@
+[2026-11-02T05:50:00Z] REGIONAL HUB / OPS-CHIEF
+Day 3 after landfall. Hub opening count 5000 relief kits (food, water, hygiene). Two distribution centers drawing from us today, North and South.
+
+[2026-11-02T06:00:00Z] DC NORTH / NORTH-LEAD
+North distribution center opening 300 kits on the floor. Riverside and Hillcrest shelters are ours today.
+
+[2026-11-02T06:04:00Z] DC SOUTH / SOUTH-LEAD
+South DC start of day 200 kits. Bayview and Pinewood shelters pulling from us.
+
+[2026-11-02T06:10:00Z] SHELTER RIVERSIDE
+Riverside opening 60 kits. 410 people registered overnight, we will need a big push.
+
+[2026-11-02T06:12:00Z] SHELTER HILLCREST
+Hillcrest start of day 40 kits on hand.
+
+[2026-11-02T06:15:00Z] SHELTER BAYVIEW
+Bayview opening count 50 kits.
+
+[2026-11-02T06:18:00Z] SHELTER PINEWOOD
+Pinewood opening 30 kits. Road in is single lane after the washout, trucks need to come in light.
+
+[2026-11-02T06:45:00Z] TRUCK 1 / DRIVER
+Leaving the hub for North DC, 1200 kits loaded and strapped. ETA about an hour if the bridge detour holds.
+
+[2026-11-02T07:10:00Z] TRUCK 3 / DRIVER
+Out of Regional Hub headed to DC-S with 900 kits manifested.
+
+[2026-11-02T07:55:00Z] DC NORTH / NORTH-LEAD
+Truck 1 in. Received 1200 kits from the hub, counted off the pallets, matches manifest.
+
+[2026-11-02T08:30:00Z] DC SOUTH / SOUTH-LEAD
+Truck 3 unloaded. 900 from RHUB received, two pallets wet but contents intact, all counted.
+
+[2026-11-02T09:00:00Z] DC NORTH / DISPATCH
+Pushed 400 kits out to Riverside shelter on the first shuttle run.
+
+[2026-11-02T09:35:00Z] SHELTER RIVERSIDE
+Received 400 from North DC. Distribution line is open.
+
+[2026-11-02T09:50:00Z] DC NORTH / DISPATCH
+Second shuttle to Hillcrest, 350 kits on the truck.
+
+[2026-11-02T10:25:00Z] SHELTER HILLCREST
+Hillcrest confirms 350 kits in from DC North.
+
+[2026-11-02T10:40:00Z] DC SOUTH / DISPATCH
+Sent 300 to Bayview, coastal road, police escort through the closed section.
+
+[2026-11-02T11:10:00Z] SHELTER BAYVIEW
+Bayview received 300 kits from South DC. Thank the escort for us.
+
+[2026-11-02T11:30:00Z] DC SOUTH / DISPATCH
+Pinewood run departed, 250 kits, light load for the single lane.
+
+[2026-11-02T12:15:00Z] SHELTER PINEWOOD
+Got the South delivery. 250 kits received and stacked in the gym.
+
+[2026-11-02T13:40:00Z] TRUCK 3 / DRIVER
+Second hub run to South DC done, roughly 400 kits dropped. Ramp was chaos, did not get a clean recount, manifest said 400.
+
+[2026-11-02T14:05:00Z] DC SOUTH / SOUTH-LEAD
+Truck 3 second run in. 400 from the hub, matches their manifest.
+
+[2026-11-02T14:30:00Z] DC NORTH / DISPATCH
+Moved the water-damaged kits off to the side of the floor for re-pack tomorrow. Not counting those against stock today.
+
+[2026-11-02T17:30:00Z] REGIONAL HUB / OPS-CHIEF
+EOD hub on hand 2500 kits.
+
+[2026-11-02T17:35:00Z] DC NORTH / NORTH-LEAD
+North DC end of day 750 kits.
+
+[2026-11-02T17:38:00Z] DC SOUTH / SOUTH-LEAD
+South DC EOD on hand 950.
+
+[2026-11-02T17:42:00Z] SHELTER RIVERSIDE
+Riverside EOD 460 kits on hand.
+
+[2026-11-02T17:45:00Z] SHELTER HILLCREST
+Hillcrest end of day count 590 kits.
+
+[2026-11-02T17:48:00Z] SHELTER BAYVIEW
+Bayview EOD on hand 350.
+
+[2026-11-02T17:52:00Z] SHELTER PINEWOOD
+Pinewood EOD 280 kits.
