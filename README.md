@@ -2,6 +2,35 @@
 
 <img src="docs/img/CrossCheck — Logo.png" alt="CrossCheck logo" width="200">
 
+## Installation
+
+You need an **Anthropic API key**. Text reports are read by model-backed extractors and every table gets one column-mapping call, so the pipeline does not work without one. Get a key at https://console.anthropic.com/ and keep it in `.env` as shown below.
+
+**Requirements**
+
+- Python 3.11+
+- Node 18+ (for the web UI)
+- An Anthropic API key
+
+**Install**
+
+```bash
+git clone https://github.com/ucla-cs188-fall26/defense-logistics.git && cd defense-logistics
+pip install -r requirements.txt
+cp .env.example .env               # then paste your key after ANTHROPIC_API_KEY=
+cd ui && npm install && cd ..
+```
+
+**Run the web app**
+
+```bash
+cd ui && npm run dev               # http://localhost:3000
+```
+
+Pick a demo from the left panel and click *run estimation*. See [Usage](#usage) for the command line and how to reproduce the numbers.
+
+---
+
 ## The Datadog for Defense Logistics
 
 **Operational observability for resource networks.**. Typically, defense logistics run on reports from people, sensors, warehouses, vehicles, and disconnected systems. Those reports are often messy, inconsistent, stale, duplicated, or simply wrong.
@@ -148,28 +177,11 @@ Scenario B recovers two corruptions on a graph whose guarantee is k = 1. The `2k
 
 ---
 
-## Running CrossCheck
-
-### Requirements
-
-- Python 3.11+ with `numpy`, `scipy`, `openpyxl` (for `.xlsx`) and `pytest`
-- Node 18+ for the web UI
-- An Anthropic API key. Text files are read by model-backed extractors and tables get one column-mapping call; without a key, text falls back to narrow regex readers.
-
-```bash
-git clone https://github.com/ucla-cs188-fall26/defense-logistics.git && cd defense-logistics
-pip install -r requirements.txt
-cp .env.example .env               # then paste your key after ANTHROPIC_API_KEY=
-cd ui && npm install && cd ..
-```
+## Usage
 
 ### The web app
 
-```bash
-cd ui && npm run dev               # http://localhost:3000
-```
-
-- **Try a demo.** The left panel lists eleven preset scenarios. Each one loads its fixture files, sets its own losses mode, and runs the full pipeline. "View files" shows the raw input before you run it. The five-channel supply set takes 1–2 minutes the first time; everything else is seconds.
+- **Try a demo.** The left panel lists seven preset scenarios. Each one loads its fixture files, sets its own losses mode, and runs the full pipeline. "View files" shows the raw input before you run it. The five-channel supply set takes 1–2 minutes the first time; everything else is seconds.
 - **Upload your own.** Drop any mix of `.csv .tsv .xlsx .txt .log .md .jsonl`. Several files are merged into one network. Tables need a column that names the site or link, a numeric value column, and ideally a timestamp and a channel column; text just needs messages with a place, a quantity, and a direction.
 - **Losses.** Pick `none` (strict conservation), `known` (consumption channels become metered sink claims), or `unknown` (free sink per node, for leak search). This is a modeling choice and is never detected from the data.
 - **Read the result.** The graph shows reported versus corrected values. The right panel gives identifiability (`correctable_k`), flagged claims with their source file, and ranked losses in `unknown` mode.
