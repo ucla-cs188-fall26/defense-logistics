@@ -1,0 +1,161 @@
+{
+  "nodes": [
+    {
+      "id": "ALPHA_DEPOT",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "BRAVO_CACHE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "BRAVO_MAIN_CACHE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "CHARLIE_OUTPOST",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "DELTA_FORWARD_BASE",
+      "initial": 0.0,
+      "sinks": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "ALPHA_DEPOT",
+      "to": "BRAVO_CACHE"
+    },
+    {
+      "id": "e1",
+      "from": "ALPHA_DEPOT",
+      "to": "BRAVO_MAIN_CACHE"
+    },
+    {
+      "id": "e2",
+      "from": "ALPHA_DEPOT",
+      "to": "CHARLIE_OUTPOST"
+    },
+    {
+      "id": "e3",
+      "from": "ALPHA_DEPOT",
+      "to": "DELTA_FORWARD_BASE"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "type": "edge",
+      "ref": "e0",
+      "value": 300.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T08:05:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c1",
+      "type": "edge",
+      "ref": "e0",
+      "value": 300.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T08:00:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0003",
+      "weight": 1.0
+    },
+    {
+      "id": "c2",
+      "type": "edge",
+      "ref": "e1",
+      "value": 75.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:00:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c3",
+      "type": "edge",
+      "ref": "e2",
+      "value": 150.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T08:35:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c4",
+      "type": "edge",
+      "ref": "e2",
+      "value": 150.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T08:30:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c5",
+      "type": "edge",
+      "ref": "e3",
+      "value": 40.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:10:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c6",
+      "type": "edge",
+      "ref": "e3",
+      "value": 50.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:00:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0021",
+      "weight": 0.5
+    },
+    {
+      "id": "c7",
+      "type": "node",
+      "ref": "BRAVO_CACHE",
+      "value": 300.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T17:00:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c8",
+      "type": "node",
+      "ref": "CHARLIE_OUTPOST",
+      "value": 500.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/supply_sample.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T17:05:00Z",
+      "n_events": 1,
+      "record_id": "supply_sample-L0018",
+      "weight": 1.0
+    }
+  ]
+}

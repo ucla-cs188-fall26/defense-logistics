@@ -1,0 +1,407 @@
+{
+  "nodes": [
+    {
+      "id": "J_01",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "J_02",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "J_03",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "J_04",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "J_05",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "J_06",
+      "initial": 0.0,
+      "sinks": "unknown"
+    },
+    {
+      "id": "R_01",
+      "initial": 0.0,
+      "sinks": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "J_01",
+      "to": "J_02"
+    },
+    {
+      "id": "e1",
+      "from": "J_01",
+      "to": "J_04"
+    },
+    {
+      "id": "e2",
+      "from": "J_02",
+      "to": "J_03"
+    },
+    {
+      "id": "e3",
+      "from": "J_03",
+      "to": "J_04"
+    },
+    {
+      "id": "e4",
+      "from": "J_04",
+      "to": "J_05"
+    },
+    {
+      "id": "e5",
+      "from": "J_05",
+      "to": "J_06"
+    },
+    {
+      "id": "e6",
+      "from": "J_06",
+      "to": "J_01"
+    },
+    {
+      "id": "e7",
+      "from": "R_01",
+      "to": "J_01"
+    },
+    {
+      "id": "e8",
+      "from": "R_01",
+      "to": "J_04"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "type": "edge",
+      "ref": "e0",
+      "value": 210.09,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c1",
+      "type": "edge",
+      "ref": "e1",
+      "value": 20.6,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c2",
+      "type": "edge",
+      "ref": "e2",
+      "value": 112.39,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c3",
+      "type": "edge",
+      "ref": "e3",
+      "value": -302.45,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c4",
+      "type": "edge",
+      "ref": "e4",
+      "value": 89.76,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c5",
+      "type": "edge",
+      "ref": "e5",
+      "value": 4.61,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c6",
+      "type": "edge",
+      "ref": "e6",
+      "value": -114.68,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c7",
+      "type": "edge",
+      "ref": "e7",
+      "value": 456.83,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c8",
+      "type": "edge",
+      "ref": "e8",
+      "value": 477.61,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "flow",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c9",
+      "type": "node",
+      "ref": "J_01",
+      "value": 112.09,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c10",
+      "type": "node",
+      "ref": "J_01",
+      "value": 111.58,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c11",
+      "type": "node",
+      "ref": "J_02",
+      "value": 98.03,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c12",
+      "type": "node",
+      "ref": "J_02",
+      "value": 96.72,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c13",
+      "type": "node",
+      "ref": "J_03",
+      "value": 113.48,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c14",
+      "type": "node",
+      "ref": "J_03",
+      "value": 113.53,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c15",
+      "type": "node",
+      "ref": "J_04",
+      "value": 108.26,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c16",
+      "type": "node",
+      "ref": "J_04",
+      "value": 107.78,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c17",
+      "type": "node",
+      "ref": "J_05",
+      "value": 82.81,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c18",
+      "type": "node",
+      "ref": "J_05",
+      "value": 82.95,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c19",
+      "type": "node",
+      "ref": "J_06",
+      "value": 119.9,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c20",
+      "type": "node",
+      "ref": "J_06",
+      "value": 120.15,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "demand",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c21",
+      "type": "sink",
+      "ref": "J_01",
+      "value": 0.65,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c22",
+      "type": "sink",
+      "ref": "J_01",
+      "value": 0.22,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c23",
+      "type": "sink",
+      "ref": "J_02",
+      "value": 0.74,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c24",
+      "type": "sink",
+      "ref": "J_03",
+      "value": 300.54,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c25",
+      "type": "sink",
+      "ref": "J_04",
+      "value": 0.0,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c26",
+      "type": "sink",
+      "ref": "J_04",
+      "value": 0.87,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c27",
+      "type": "sink",
+      "ref": "J_05",
+      "value": 0.23,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    },
+    {
+      "id": "c28",
+      "type": "sink",
+      "ref": "J_06",
+      "value": 0.12,
+      "source": "/Users/aaravmaheshwari/CrossCheck/tests/fixtures/demo_water.csv",
+      "channel": "sink_meter",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "n_events": 1,
+      "weight": 1.0
+    }
+  ]
+}

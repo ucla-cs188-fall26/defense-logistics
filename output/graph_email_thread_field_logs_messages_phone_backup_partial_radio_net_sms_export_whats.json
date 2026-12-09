@@ -1,0 +1,1270 @@
+{
+  "nodes": [
+    {
+      "id": "ALPHA_BRIDGE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "CEDAR_SCHOOLHOUSE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "CHARLIE_MILL",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "GOLF_ORCHARD",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "HARBOR_MOSQUE_COURTYARD",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "LIMA_CONVOY_ORIGIN",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "MIKE_JUNCTION",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "NOVEMBER_RIDGE_HUB",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "OVERLOOK_FORWARD_CACHE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "ROMEO_FOB_DEPOT",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "SIERRA_FOB_DEPOT",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "TANGO_SCHOOLHOUSE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "UNIFORM_FORWARD_CACHE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "WHISKEY_CHECKPOINT",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "WILLOW_WAREHOUSE",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "XRAY_JUNCTION",
+      "initial": 0.0,
+      "sinks": "none"
+    },
+    {
+      "id": "YANKEE_TRANSFER_YARD",
+      "initial": 0.0,
+      "sinks": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "ALPHA_BRIDGE",
+      "to": "CHARLIE_MILL"
+    },
+    {
+      "id": "e1",
+      "from": "ALPHA_BRIDGE",
+      "to": "TANGO_SCHOOLHOUSE"
+    },
+    {
+      "id": "e2",
+      "from": "CEDAR_SCHOOLHOUSE",
+      "to": "HARBOR_MOSQUE_COURTYARD"
+    },
+    {
+      "id": "e3",
+      "from": "CEDAR_SCHOOLHOUSE",
+      "to": "WHISKEY_CHECKPOINT"
+    },
+    {
+      "id": "e4",
+      "from": "CHARLIE_MILL",
+      "to": "GOLF_ORCHARD"
+    },
+    {
+      "id": "e5",
+      "from": "GOLF_ORCHARD",
+      "to": "HARBOR_MOSQUE_COURTYARD"
+    },
+    {
+      "id": "e6",
+      "from": "GOLF_ORCHARD",
+      "to": "WHISKEY_CHECKPOINT"
+    },
+    {
+      "id": "e7",
+      "from": "LIMA_CONVOY_ORIGIN",
+      "to": "MIKE_JUNCTION"
+    },
+    {
+      "id": "e8",
+      "from": "LIMA_CONVOY_ORIGIN",
+      "to": "NOVEMBER_RIDGE_HUB"
+    },
+    {
+      "id": "e9",
+      "from": "LIMA_CONVOY_ORIGIN",
+      "to": "XRAY_JUNCTION"
+    },
+    {
+      "id": "e10",
+      "from": "LIMA_CONVOY_ORIGIN",
+      "to": "YANKEE_TRANSFER_YARD"
+    },
+    {
+      "id": "e11",
+      "from": "MIKE_JUNCTION",
+      "to": "ALPHA_BRIDGE"
+    },
+    {
+      "id": "e12",
+      "from": "MIKE_JUNCTION",
+      "to": "GOLF_ORCHARD"
+    },
+    {
+      "id": "e13",
+      "from": "MIKE_JUNCTION",
+      "to": "WHISKEY_CHECKPOINT"
+    },
+    {
+      "id": "e14",
+      "from": "NOVEMBER_RIDGE_HUB",
+      "to": "ALPHA_BRIDGE"
+    },
+    {
+      "id": "e15",
+      "from": "NOVEMBER_RIDGE_HUB",
+      "to": "CHARLIE_MILL"
+    },
+    {
+      "id": "e16",
+      "from": "NOVEMBER_RIDGE_HUB",
+      "to": "GOLF_ORCHARD"
+    },
+    {
+      "id": "e17",
+      "from": "NOVEMBER_RIDGE_HUB",
+      "to": "WILLOW_WAREHOUSE"
+    },
+    {
+      "id": "e18",
+      "from": "OVERLOOK_FORWARD_CACHE",
+      "to": "CEDAR_SCHOOLHOUSE"
+    },
+    {
+      "id": "e19",
+      "from": "OVERLOOK_FORWARD_CACHE",
+      "to": "GOLF_ORCHARD"
+    },
+    {
+      "id": "e20",
+      "from": "OVERLOOK_FORWARD_CACHE",
+      "to": "WHISKEY_CHECKPOINT"
+    },
+    {
+      "id": "e21",
+      "from": "OVERLOOK_FORWARD_CACHE",
+      "to": "WILLOW_WAREHOUSE"
+    },
+    {
+      "id": "e22",
+      "from": "ROMEO_FOB_DEPOT",
+      "to": "UNIFORM_FORWARD_CACHE"
+    },
+    {
+      "id": "e23",
+      "from": "SIERRA_FOB_DEPOT",
+      "to": "OVERLOOK_FORWARD_CACHE"
+    },
+    {
+      "id": "e24",
+      "from": "SIERRA_FOB_DEPOT",
+      "to": "YANKEE_TRANSFER_YARD"
+    },
+    {
+      "id": "e25",
+      "from": "TANGO_SCHOOLHOUSE",
+      "to": "HARBOR_MOSQUE_COURTYARD"
+    },
+    {
+      "id": "e26",
+      "from": "TANGO_SCHOOLHOUSE",
+      "to": "WILLOW_WAREHOUSE"
+    },
+    {
+      "id": "e27",
+      "from": "UNIFORM_FORWARD_CACHE",
+      "to": "CHARLIE_MILL"
+    },
+    {
+      "id": "e28",
+      "from": "UNIFORM_FORWARD_CACHE",
+      "to": "WILLOW_WAREHOUSE"
+    },
+    {
+      "id": "e29",
+      "from": "WHISKEY_CHECKPOINT",
+      "to": "CEDAR_SCHOOLHOUSE"
+    },
+    {
+      "id": "e30",
+      "from": "XRAY_JUNCTION",
+      "to": "ALPHA_BRIDGE"
+    },
+    {
+      "id": "e31",
+      "from": "XRAY_JUNCTION",
+      "to": "HARBOR_MOSQUE_COURTYARD"
+    },
+    {
+      "id": "e32",
+      "from": "XRAY_JUNCTION",
+      "to": "TANGO_SCHOOLHOUSE"
+    },
+    {
+      "id": "e33",
+      "from": "YANKEE_TRANSFER_YARD",
+      "to": "CEDAR_SCHOOLHOUSE"
+    },
+    {
+      "id": "e34",
+      "from": "YANKEE_TRANSFER_YARD",
+      "to": "WHISKEY_CHECKPOINT"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "type": "edge",
+      "ref": "e0",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:03:08Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0048",
+      "weight": 1.0
+    },
+    {
+      "id": "c1",
+      "type": "edge",
+      "ref": "e0",
+      "value": 30.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:04:42Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0048",
+      "weight": 1.0
+    },
+    {
+      "id": "c2",
+      "type": "edge",
+      "ref": "e1",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:00:47Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0045",
+      "weight": 1.0
+    },
+    {
+      "id": "c3",
+      "type": "edge",
+      "ref": "e1",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:00:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0045",
+      "weight": 1.0
+    },
+    {
+      "id": "c4",
+      "type": "edge",
+      "ref": "e2",
+      "value": 25.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:40:47Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0057",
+      "weight": 1.0
+    },
+    {
+      "id": "c5",
+      "type": "edge",
+      "ref": "e2",
+      "value": 25.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:40:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0057",
+      "weight": 1.0
+    },
+    {
+      "id": "c6",
+      "type": "edge",
+      "ref": "e3",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:23:55Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0021",
+      "weight": 1.0
+    },
+    {
+      "id": "c7",
+      "type": "edge",
+      "ref": "e3",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:24:42Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0054",
+      "weight": 1.0
+    },
+    {
+      "id": "c8",
+      "type": "edge",
+      "ref": "e4",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:20:47Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0051",
+      "weight": 1.0
+    },
+    {
+      "id": "c9",
+      "type": "edge",
+      "ref": "e4",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:20:00Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0051",
+      "weight": 1.0
+    },
+    {
+      "id": "c10",
+      "type": "edge",
+      "ref": "e5",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:25:29Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c11",
+      "type": "edge",
+      "ref": "e5",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:22:21Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0054",
+      "weight": 1.0
+    },
+    {
+      "id": "c12",
+      "type": "edge",
+      "ref": "e6",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T14:44:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0063",
+      "weight": 1.0
+    },
+    {
+      "id": "c13",
+      "type": "edge",
+      "ref": "e7",
+      "value": 25.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:38:08Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c14",
+      "type": "edge",
+      "ref": "e7",
+      "value": 65.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:35:00Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c15",
+      "type": "edge",
+      "ref": "e8",
+      "value": 630.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": [
+        "2026-09-12T06:15:47Z",
+        "2026-09-12T07:40:00Z"
+      ],
+      "n_events": 2,
+      "record_id": [
+        "radio_net-L0003",
+        "radio_net-L0012"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "c16",
+      "type": "edge",
+      "ref": "e8",
+      "value": 200.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:19:42Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c17",
+      "type": "edge",
+      "ref": "e9",
+      "value": 170.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:16:34Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0003",
+      "weight": 1.0
+    },
+    {
+      "id": "c18",
+      "type": "edge",
+      "ref": "e9",
+      "value": 170.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:17:21Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0003",
+      "weight": 1.0
+    },
+    {
+      "id": "c19",
+      "type": "edge",
+      "ref": "e10",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:18:55Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c20",
+      "type": "edge",
+      "ref": "e10",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:20:29Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c21",
+      "type": "edge",
+      "ref": "e11",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:02:21Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c22",
+      "type": "edge",
+      "ref": "e11",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:00:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c23",
+      "type": "edge",
+      "ref": "e12",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:03:55Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c24",
+      "type": "edge",
+      "ref": "e12",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:04:42Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c25",
+      "type": "edge",
+      "ref": "e13",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:01:34Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c26",
+      "type": "edge",
+      "ref": "e13",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:03:08Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c27",
+      "type": "edge",
+      "ref": "e14",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:42:21Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c28",
+      "type": "edge",
+      "ref": "e14",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:43:55Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c29",
+      "type": "edge",
+      "ref": "e15",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:40:47Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c30",
+      "type": "edge",
+      "ref": "e15",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:44:42Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c31",
+      "type": "edge",
+      "ref": "e16",
+      "value": 140.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:20:47Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c32",
+      "type": "edge",
+      "ref": "e16",
+      "value": 115.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:23:08Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c33",
+      "type": "edge",
+      "ref": "e17",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:23:55Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c34",
+      "type": "edge",
+      "ref": "e17",
+      "value": 60.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:22:21Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0021",
+      "weight": 1.0
+    },
+    {
+      "id": "c35",
+      "type": "edge",
+      "ref": "e18",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:00:47Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0015",
+      "weight": 1.0
+    },
+    {
+      "id": "c36",
+      "type": "edge",
+      "ref": "e18",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:05:29Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0036",
+      "weight": 1.0
+    },
+    {
+      "id": "c37",
+      "type": "edge",
+      "ref": "e19",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:03:08Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0021",
+      "weight": 1.0
+    },
+    {
+      "id": "c38",
+      "type": "edge",
+      "ref": "e19",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:00:00Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0033",
+      "weight": 1.0
+    },
+    {
+      "id": "c39",
+      "type": "edge",
+      "ref": "e20",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:20:47Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0042",
+      "weight": 1.0
+    },
+    {
+      "id": "c40",
+      "type": "edge",
+      "ref": "e20",
+      "value": 1.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:21:34Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0039",
+      "weight": 1.0
+    },
+    {
+      "id": "c41",
+      "type": "edge",
+      "ref": "e21",
+      "value": 2.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:22:21Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0039",
+      "weight": 1.0
+    },
+    {
+      "id": "c42",
+      "type": "edge",
+      "ref": "e21",
+      "value": 2.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:20:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0039",
+      "weight": 1.0
+    },
+    {
+      "id": "c43",
+      "type": "edge",
+      "ref": "e22",
+      "value": 130.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:15:00Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0003",
+      "weight": 1.0
+    },
+    {
+      "id": "c44",
+      "type": "edge",
+      "ref": "e22",
+      "value": 130.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:18:08Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c45",
+      "type": "edge",
+      "ref": "e23",
+      "value": 65.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:35:47Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c46",
+      "type": "edge",
+      "ref": "e23",
+      "value": 25.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:37:21Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c47",
+      "type": "edge",
+      "ref": "e24",
+      "value": 110.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T06:38:55Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c48",
+      "type": "edge",
+      "ref": "e24",
+      "value": 110.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T06:36:34Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0009",
+      "weight": 1.0
+    },
+    {
+      "id": "c49",
+      "type": "edge",
+      "ref": "e25",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:03:55Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c50",
+      "type": "edge",
+      "ref": "e25",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:01:34Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0045",
+      "weight": 1.0
+    },
+    {
+      "id": "c51",
+      "type": "edge",
+      "ref": "e26",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:05:29Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c52",
+      "type": "edge",
+      "ref": "e26",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:02:21Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0048",
+      "weight": 1.0
+    },
+    {
+      "id": "c53",
+      "type": "edge",
+      "ref": "e27",
+      "value": 120.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:04:42Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0036",
+      "weight": 1.0
+    },
+    {
+      "id": "c54",
+      "type": "edge",
+      "ref": "e27",
+      "value": 120.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:01:34Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0036",
+      "weight": 1.0
+    },
+    {
+      "id": "c55",
+      "type": "edge",
+      "ref": "e28",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T10:02:21Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0033",
+      "weight": 1.0
+    },
+    {
+      "id": "c56",
+      "type": "edge",
+      "ref": "e28",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T10:03:55Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0033",
+      "weight": 1.0
+    },
+    {
+      "id": "c57",
+      "type": "edge",
+      "ref": "e29",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T13:23:08Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0051",
+      "weight": 1.0
+    },
+    {
+      "id": "c58",
+      "type": "edge",
+      "ref": "e29",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T13:21:34Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0054",
+      "weight": 1.0
+    },
+    {
+      "id": "c59",
+      "type": "edge",
+      "ref": "e30",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:20:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0021",
+      "weight": 1.0
+    },
+    {
+      "id": "c60",
+      "type": "edge",
+      "ref": "e30",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:25:29Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c61",
+      "type": "edge",
+      "ref": "e31",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:00:47Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0006",
+      "weight": 1.0
+    },
+    {
+      "id": "c62",
+      "type": "edge",
+      "ref": "e31",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:05:29Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c63",
+      "type": "edge",
+      "ref": "e32",
+      "value": 140.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:21:34Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0021",
+      "weight": 1.0
+    },
+    {
+      "id": "c64",
+      "type": "edge",
+      "ref": "e32",
+      "value": 140.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:24:42Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c65",
+      "type": "edge",
+      "ref": "e33",
+      "value": 60.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:43:08Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0012",
+      "weight": 1.0
+    },
+    {
+      "id": "c66",
+      "type": "edge",
+      "ref": "e33",
+      "value": 60.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/radio_net.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:40:00Z",
+      "n_events": 1,
+      "record_id": "radio_net-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c67",
+      "type": "edge",
+      "ref": "e34",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "receiver",
+      "timestamp": "2026-09-12T09:45:29Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0018",
+      "weight": 1.0
+    },
+    {
+      "id": "c68",
+      "type": "edge",
+      "ref": "e34",
+      "value": 45.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/whatsapp_export.txt",
+      "channel": "sender",
+      "timestamp": "2026-09-12T09:41:34Z",
+      "n_events": 1,
+      "record_id": "whatsapp_export-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c69",
+      "type": "node",
+      "ref": "ALPHA_BRIDGE",
+      "value": 5.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:16:34Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c70",
+      "type": "node",
+      "ref": "CEDAR_SCHOOLHOUSE",
+      "value": 61.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:15:47Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0036",
+      "weight": 1.0
+    },
+    {
+      "id": "c71",
+      "type": "node",
+      "ref": "CHARLIE_MILL",
+      "value": 125.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:18:08Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0039",
+      "weight": 1.0
+    },
+    {
+      "id": "c72",
+      "type": "node",
+      "ref": "GOLF_ORCHARD",
+      "value": 121.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:17:21Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0075",
+      "weight": 1.0
+    },
+    {
+      "id": "c73",
+      "type": "node",
+      "ref": "HARBOR_MOSQUE_COURTYARD",
+      "value": 100.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:15:00Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0027",
+      "weight": 1.0
+    },
+    {
+      "id": "c74",
+      "type": "node",
+      "ref": "MIKE_JUNCTION",
+      "value": 10.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:00:47Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0030",
+      "weight": 1.0
+    },
+    {
+      "id": "c75",
+      "type": "node",
+      "ref": "NOVEMBER_RIDGE_HUB",
+      "value": 0.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/field_logs.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:02:21Z",
+      "n_events": 1,
+      "record_id": "field_logs-L0033",
+      "weight": 1.0
+    },
+    {
+      "id": "c76",
+      "type": "node",
+      "ref": "OVERLOOK_FORWARD_CACHE",
+      "value": 20.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:03:55Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0072",
+      "weight": 1.0
+    },
+    {
+      "id": "c77",
+      "type": "node",
+      "ref": "TANGO_SCHOOLHOUSE",
+      "value": 115.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:30:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0081",
+      "weight": 1.0
+    },
+    {
+      "id": "c78",
+      "type": "node",
+      "ref": "UNIFORM_FORWARD_CACHE",
+      "value": 0.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:00:00Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0066",
+      "weight": 1.0
+    },
+    {
+      "id": "c79",
+      "type": "node",
+      "ref": "WHISKEY_CHECKPOINT",
+      "value": 26.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:18:55Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0078",
+      "weight": 1.0
+    },
+    {
+      "id": "c80",
+      "type": "node",
+      "ref": "WILLOW_WAREHOUSE",
+      "value": 72.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:30:47Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0033",
+      "weight": 1.0
+    },
+    {
+      "id": "c81",
+      "type": "node",
+      "ref": "XRAY_JUNCTION",
+      "value": 0.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/email_thread.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:03:08Z",
+      "n_events": 1,
+      "record_id": "email_thread-L0024",
+      "weight": 1.0
+    },
+    {
+      "id": "c82",
+      "type": "node",
+      "ref": "YANKEE_TRANSFER_YARD",
+      "value": 15.0,
+      "source": "/var/folders/m7/psggrrw13m578tgqmg0ytx000000gn/T/crosscheck-sUIfRU/sms_export.txt",
+      "channel": "closing",
+      "timestamp": "2026-09-12T16:01:34Z",
+      "n_events": 1,
+      "record_id": "sms_export-L0069",
+      "weight": 1.0
+    }
+  ]
+}
