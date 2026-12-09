@@ -1,4 +1,4 @@
-import { execFile, spawn, type ChildProcess } from 'child_process'
+import { execFile } from 'child_process'
 import { promisify } from 'util'
 import path from 'path'
 import fs from 'fs'
@@ -6,8 +6,7 @@ import os from 'os'
 
 const execFileAsync = promisify(execFile)
 
-/** Repo root: graph_builder.py, presets.py and tests/fixtures live one level above ui/. */
-export const REPO_ROOT = path.join(process.cwd(), '..')
+export const CROSSCHECK_ROOT = path.join(process.cwd(), '..')
 
 let cached: string | null = null
 
@@ -30,10 +29,9 @@ async function probe(bin: string, prefix: string[] = []): Promise<string | null>
   }
 }
 
-/** The graph builder needs the anthropic + pydantic packages; prefer an interpreter that has them. */
-async function hasDeps(exe: string): Promise<boolean> {
+async function hasNumpy(exe: string): Promise<boolean> {
   try {
-    await execFileAsync(exe, ['-c', 'import anthropic, dotenv, pydantic'], { timeout: 8000, windowsHide: true })
+    await execFileAsync(exe, ['-c', 'import numpy'], { timeout: 8000, windowsHide: true })
     return true
   } catch {
     return false
@@ -44,8 +42,10 @@ function knownWindowsPythons(): string[] {
   const home = os.homedir()
   return [
     'C:\\Python\\miniconda3\\python.exe',
+    'C:\\Python\\Python39\\python.exe',
     path.join(home, 'miniconda3', 'python.exe'),
     path.join(home, 'anaconda3', 'python.exe'),
+    path.join(home, 'AppData', 'Local', 'Programs', 'Python', 'Python39', 'python.exe'),
     path.join(home, 'AppData', 'Local', 'Programs', 'Python', 'Python311', 'python.exe'),
     path.join(home, 'AppData', 'Local', 'Programs', 'Python', 'Python312', 'python.exe'),
   ].filter(p => fs.existsSync(p))
@@ -56,8 +56,8 @@ export async function resolvePython(): Promise<string> {
   if (cached) return cached
 
   const venv = process.platform === 'win32'
-    ? path.join(REPO_ROOT, '.venv', 'Scripts', 'python.exe')
-    : path.join(REPO_ROOT, '.venv', 'bin', 'python')
+    ? path.join(CROSSCHECK_ROOT, '.venv', 'Scripts', 'python.exe')
+    : path.join(CROSSCHECK_ROOT, '.venv', 'bin', 'python')
 
   const candidates: Array<{ bin: string; prefix?: string[] }> = []
   if (process.env.PYTHON) candidates.push({ bin: process.env.PYTHON })
@@ -76,12 +76,12 @@ export async function resolvePython(): Promise<string> {
   }
   if (found.length === 0) {
     throw new Error(
-      'No working Python interpreter found. Install Python or set PYTHON to your interpreter.',
+      'No working Python interpreter found. Install Python or set PYTHON to your python.exe.',
     )
   }
 
   for (const exe of found) {
-    if (await hasDeps(exe)) {
+    if (await hasNumpy(exe)) {
       cached = exe
       return exe
     }
@@ -90,9 +90,6 @@ export async function resolvePython(): Promise<string> {
   return cached
 }
 
-const PY_ENV = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONUNBUFFERED: '1' }
-
-/** Run a script to completion and return stdout (for short, non-streaming calls). */
 export async function runPy(
   args: string[],
   opts: { cwd: string; timeout?: number; maxBuffer?: number },
@@ -104,7 +101,7 @@ export async function runPy(
       timeout: opts.timeout ?? 60_000,
       maxBuffer: opts.maxBuffer,
       windowsHide: true,
-      env: PY_ENV,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
     })
   } catch (e: any) {
     if (e.killed) {
@@ -116,10 +113,4 @@ export async function runPy(
     const detail = (e.stderr || e.stdout || '').trim().slice(-3000)
     throw new Error(detail || e.message)
   }
-}
-
-/** Start a script and hand back the child so its stdout can be streamed. */
-export async function spawnPy(args: string[], opts: { cwd: string }): Promise<ChildProcess> {
-  const bin = await resolvePython()
-  return spawn(bin, args, { cwd: opts.cwd, windowsHide: true, env: PY_ENV, stdio: ['ignore', 'pipe', 'pipe'] })
 }

@@ -1,128 +1,108 @@
 import { NextRequest, NextResponse } from 'next/server'
 import path from 'path'
 import fs from 'fs'
-import os from 'os'
-import { REPO_ROOT, spawnPy } from '@/lib/python'
-import { fixturePaths, loadPresets } from '@/lib/presets'
+import { CROSSCHECK_ROOT, runPy } from '@/lib/python'
 
-export const dynamic = 'force-dynamic'
+const ROOT = CROSSCHECK_ROOT
 
-const TIMEOUT_MS = 240_000
+/** Return true if the buffer looks like a valid consensus/flow graph JSON */
+function isGraphJson(buf: Buffer): boolean {
+  try {
+    const obj = JSON.parse(buf.toString('utf8'))
+    return Array.isArray(obj.nodes) && Array.isArray(obj.edges) && obj.edges.length > 0
+  } catch {
+    return false
+  }
+}
 
-/**
- * Build a graph and stream progress back as newline-delimited JSON.
- *
- * multipart body: either `preset=<id>` (fixture files read in place) or one or
- * more `file` parts (written to a temp dir for the duration of the run).
- * Every run goes through the full pipeline in graph_builder.py; the events are
- * exactly what `graph_builder.py --events` prints, preceded by one `received`
- * event from this route.
- */
 export async function POST(req: NextRequest) {
-  let tmpDir: string | null = null
-  let paths: string[] = []
-  let names: string[] = []
-
   try {
     const form = await req.formData()
-    const presetId = String(form.get('preset') ?? '')
+    const files = form.getAll('files') as File[]
 
-    if (presetId) {
-      if (!/^[a-z0-9-]+$/.test(presetId)) {
-        return NextResponse.json({ error: 'Invalid preset id' }, { status: 400 })
-      }
-      const preset = (await loadPresets()).find(p => p.id === presetId)
-      if (!preset) return NextResponse.json({ error: `Unknown preset ${presetId}` }, { status: 404 })
-      paths = fixturePaths(preset)
-      names = preset.files
-    } else {
-      const files = form.getAll('file') as File[]
-      if (!files.length) return NextResponse.json({ error: 'No file uploaded' }, { status: 400 })
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'graph-builder-'))
-      for (const file of files) {
-        const safe = path.basename(file.name).replace(/[^\w.\-]+/g, '_') || 'report.txt'
-        const p = path.join(tmpDir, safe)
-        fs.writeFileSync(p, Buffer.from(await file.arrayBuffer()))
-        paths.push(p)
-        names.push(file.name)
-      }
+    if (files.length === 0) {
+      // No files — run L1 on default supply_drops data
+      await runPy(['bridge.py'], { cwd: ROOT, timeout: 60_000 })
+      fs.writeFileSync(
+        path.join(ROOT, 'data', 'supply_drops', '.last_run'),
+        path.join(ROOT, 'data', 'supply_drops')
+      )
+      return NextResponse.json({ ok: true })
     }
-  } catch (e: any) {
-    if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true })
-    return NextResponse.json({ error: e.message ?? String(e) }, { status: 500 })
-  }
 
-  const chars = paths.reduce((n, p) => n + fs.readFileSync(p, 'utf8').length, 0)
-  const enc = new TextEncoder()
-  const line = (ev: object) => enc.encode(JSON.stringify(ev) + '\n')
+    const runDir = path.join(ROOT, 'data', 'supply_drops', 'user_run')
+    fs.mkdirSync(path.join(runDir, 'corrupted'), { recursive: true })
+    fs.mkdirSync(path.join(runDir, 'graphs', 'corrupted'), { recursive: true })
 
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      let closed = false
-      const send = (ev: object) => { if (!closed) controller.enqueue(line(ev)) }
-      const finish = () => {
-        if (closed) return
-        closed = true
-        if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true })
-        controller.close()
+    // Read all file buffers
+    const fileMap: Record<string, Buffer> = {}
+    for (const file of files) {
+      fileMap[file.name] = Buffer.from(await file.arrayBuffer())
+    }
+
+    // ── Path A: direct graph JSON upload ──────────────────────────────────
+    // If any uploaded JSON file is already a valid graph (has nodes + edges),
+    // write it directly as the consensus graph — no ETL needed.
+    // Works with any domain: supply chain, SCADA, logistics, etc.
+    const graphFile = Object.entries(fileMap).find(
+      ([name, buf]) => name.endsWith('.json') && isGraphJson(buf)
+    )
+
+    if (graphFile) {
+      const [fname, buf] = graphFile
+      const dest = path.join(runDir, 'graphs', 'corrupted', 'graph.json')
+      fs.writeFileSync(dest, buf)
+      // Also write as consensus.json (what the UI reads)
+      fs.writeFileSync(path.join(runDir, 'graphs', 'corrupted', 'consensus.json'), buf)
+      console.log(`[run] Direct graph upload: ${fname} → skipping ETL`)
+
+    // ── Path B: raw comms files → ETL → graph ─────────────────────────────
+    } else {
+      const hasMessages = 'messages.jsonl' in fileMap
+      if (!hasMessages) {
+        return NextResponse.json({
+          ok: false,
+          error:
+            'Upload either:\n' +
+            '  • A graph JSON (nodes + edges already extracted) — runs L1 directly\n' +
+            '  • messages.jsonl (supply-chain comms) — runs full ETL → L1 pipeline\n\n' +
+            'Raw .txt / .csv files are not parsed directly. ' +
+            'They need to be converted to messages.jsonl format first.',
+        }, { status: 400 })
       }
 
-      send({ event: 'received', files: names, chars })
+      // Save all files to the corrupted dir
+      for (const [name, buf] of Object.entries(fileMap)) {
+        fs.writeFileSync(path.join(runDir, 'corrupted', name), buf)
+      }
 
-      let child
+      // Copy eval dir (best-effort, bridge.py handles missing eval gracefully)
       try {
-        child = await spawnPy(['graph_builder.py', '--events', ...paths], { cwd: REPO_ROOT })
-      } catch (e: any) {
-        send({ event: 'error', error: e.message ?? String(e) })
-        send({ event: 'done' })
-        return finish()
-      }
-
-      let sawDone = false
-      let stderr = ''
-      let buf = ''
-      const timer = setTimeout(() => {
-        send({ event: 'error', error: `Pipeline timed out after ${TIMEOUT_MS / 1000}s` })
-        child.kill()
-      }, TIMEOUT_MS)
-
-      child.stdout!.on('data', (chunk: Buffer) => {
-        buf += chunk.toString('utf8')
-        let i: number
-        while ((i = buf.indexOf('\n')) >= 0) {
-          const raw = buf.slice(0, i).trim()
-          buf = buf.slice(i + 1)
-          if (!raw) continue
-          try {
-            const ev = JSON.parse(raw)
-            if (ev.event === 'done') { sawDone = true; continue }   // we send our own
-            send(ev)
-          } catch {
-            stderr += raw + '\n'                                     // stray print; keep for diagnostics
-          }
+        const defaultEval = path.join(ROOT, 'data', 'supply_drops', 'eval')
+        const userEval = path.join(runDir, 'eval')
+        fs.mkdirSync(userEval, { recursive: true })
+        for (const f of fs.readdirSync(defaultEval)) {
+          fs.copyFileSync(path.join(defaultEval, f), path.join(userEval, f))
         }
-      })
-      child.stderr!.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8') })
+      } catch { /* optional */ }
 
-      child.on('close', (code) => {
-        clearTimeout(timer)
-        if (!sawDone) {
-          const detail = stderr.trim().slice(-3000)
-          send({ event: 'error', error: detail || `graph_builder.py exited with code ${code}` })
-        }
-        send({ event: 'done' })
-        finish()
-      })
-      child.on('error', (e) => {
-        clearTimeout(timer)
-        send({ event: 'error', error: e.message })
-        send({ event: 'done' })
-        finish()
-      })
-    },
-  })
+      // Detect API key → use LLM mode if available, else regex-only
+      const apiKey = process.env.ANTHROPIC_API_KEY || ''
+      const llmFlag = apiKey ? '' : '--no-llm'
+      await runPy(
+        ['-m', 'src.etl.run', '--source', 'corrupted', ...(llmFlag ? [llmFlag] : []), '--data-root', runDir],
+        { cwd: ROOT, timeout: 120_000 },
+      )
+    }
 
-  return new Response(stream, {
-    headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' },
-  })
+    // Run L1 on whatever graph we now have
+    await runPy(['bridge.py', runDir], { cwd: ROOT, timeout: 60_000 })
+
+    // Tag this run so /api/graphs knows which dir to serve
+    fs.writeFileSync(path.join(ROOT, 'data', 'supply_drops', '.last_run'), runDir)
+
+    return NextResponse.json({ ok: true })
+  } catch (e: any) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: 500 })
+  }
 }

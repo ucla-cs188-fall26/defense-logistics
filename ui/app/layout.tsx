@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import './insights.css'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -17,8 +18,8 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Supply graph builder',
-  description: 'Raw logistics reports in, one supply graph out: three LLM extractors and a majority vote.',
+  title: 'CrossCheck — Outlier-Robust Estimation',
+  description: 'L1 state estimation with identifiability reporting.',
 }
 export const viewport: Viewport = { colorScheme: 'dark', themeColor: '#07090d' }
 

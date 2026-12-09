@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
-import { fixturePaths, loadPresets } from '@/lib/presets'
+import { CROSSCHECK_ROOT, runPy } from '@/lib/python'
 
 export const dynamic = 'force-dynamic'
 
+const FIXTURES = path.resolve(CROSSCHECK_ROOT, 'tests', 'fixtures')
 const MAX_BYTES = 400_000
+
+let presetList: Array<{ id: string; paths: string[]; files: string[] }> | null = null
 
 function kindOf(name: string): string {
   const ext = name.split('.').pop()?.toLowerCase()
@@ -23,20 +26,27 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing or invalid preset id' }, { status: 400 })
   }
   try {
-    const preset = (await loadPresets()).find(p => p.id === id)
+    if (!presetList) {
+      const { stdout } = await runPy(['-m', 'crosscheck.presets', '--json'], { cwd: CROSSCHECK_ROOT, timeout: 30_000 })
+      presetList = JSON.parse(stdout)
+    }
+    const preset = presetList!.find(p => p.id === id)
     if (!preset) return NextResponse.json({ error: `Unknown preset ${id}` }, { status: 404 })
 
-    const files = fixturePaths(preset).map(abs => {
+    const files = preset.paths.map(rel => {
+      const abs = path.resolve(FIXTURES, rel)
+      if (!abs.startsWith(FIXTURES + path.sep)) throw new Error(`Refusing path outside fixtures: ${rel}`)
       const stat = fs.statSync(abs)
       const raw = fs.readFileSync(abs, 'utf8')
       const truncated = raw.length > MAX_BYTES
+      const content = truncated ? raw.slice(0, MAX_BYTES) : raw
       return {
         name: path.basename(abs),
         kind: kindOf(abs),
         bytes: stat.size,
         lines: raw.split(/\r?\n/).filter(l => l.trim()).length,
         truncated,
-        content: truncated ? raw.slice(0, MAX_BYTES) : raw,
+        content,
       }
     })
     return NextResponse.json({ id, files })

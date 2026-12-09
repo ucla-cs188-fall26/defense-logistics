@@ -13,7 +13,9 @@ export interface ViewFile {
 }
 
 const KIND_NOTE: Record<string, string> = {
-  'free text': 'Unstructured messages. No schema, no consistent phrasing. Three extractors (Scout, Receiver, Auditor) each read the whole report; a site or claim is kept only when at least two of them produce it.',
+  'free text': 'Unstructured messages. No schema, no consistent site names, no fixed phrasing. The readers extract one claim per report.',
+  'JSON lines': 'One JSON object per line with arbitrary field names. Routed through the same per-report readers as free text.',
+  'table': 'A flat table. One model call maps the columns; every row then becomes a claim with no further model calls.',
 }
 
 export function FileViewer({
