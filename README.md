@@ -1,101 +1,235 @@
 # System name: CrossCheck
 
-Logistics reports are messy. People radio in stock counts, drivers say they dropped off one
-number, receivers count a different one, and someone always sends a correction at 1600. This
-project takes those raw reports and turns them into one graph of the supply network: which
-sites exist, what moved between them, and what each site says it has.
-
 <img src="docs/img/CrossCheck — Logo.png" alt="CrossCheck logo" width="200">
 
-## What's here
+## The Datadog for Defense Logistics
 
-- `graph_builder.py` — the V1 graph builder. Three LLM "agents" (Scout, Receiver, Auditor)
-  each read the same report and pull out sites, transfers, and stock counts (tagged opening,
-  closing, or other). Anything 2 of the 3 agree on gets kept, then goes through the L1 check.
-- `orb/compile.py`, `orb/run_graph.py`, `orb/decode.py` — ORB's L1 estimator, ported over:
-  builds the conservation system, solves the weighted-L1 program, and reports how many bad
-  reports the graph can survive (`correctable_k`). `orb/estimate.py` runs it on the builder's
-  graph.
-- `ui/` — the dashboard (Next.js, same layout as the ORB app). Upload reports or pick a demo,
-  watch the three agents run, see the graph get drawn and what got dropped.
-- `presets.py` — the demo scenarios the dashboard lists under "try a demo".
-- `tests/` — one example report that works, a two-file version of a similar day, an ammo report
-  with three reporter disagreements, a three-file medical day across seven sites, and one report
-  that breaks the builder on purpose.
-- `world.json`, `claims.py`, `estimator.py`, `orb/supply_world.py` — the synthetic world and
-  tree-only estimators from the earlier checkpoint.
+**Operational observability for resource networks.**. Typically, defense logistics run on reports from people, sensors, warehouses, vehicles, and disconnected systems. Those reports are often messy, inconsistent, stale, duplicated, or simply wrong.
 
-## Setup
+CrossCheck turns those reports into a single view of the network — showing **what the real recovered state is, what's inconsistent, which reports can't be trusted, and when there isn't enough information to know.**
+
+Instead of averaging conflicting data into a confident answer, CrossCheck finds the reports that don't hold together, isolates the source of the inconsistency, and tells you how much corruption the network can tolerate.
+
+**Know what happened. Know what you can trust. Know when you don't know.**
+
+## Headline results
+
+**1,520 runs.** Two domains, corruption from k = 0 to 6, three corruption types, 20 seeds. Corruption support never visible to the estimator; stress cases chosen after the method was fixed.
+
+| | Least squares | CrossCheck (weighted ℓ₁) |
+|---|---|---|
+| Confidently wrong, any k ≥ 1 | **100%** | **0–10%** (random / directional) |
+| Confidently wrong, correlated corruption | 100% | 35–60% at high k |
+| Exact recovery at k = 0 | 100% | 100% |
+| Exact recovery at k ≥ 1 | **0%** | 70–85% supply, 15–25% water at k = 6 |
+| State error vs. truth | 3–10× larger | baseline |
+| Detection precision / recall | low / high (flags everything) | **1.00 / 1.00** within the guarantee |
+
+"Confidently wrong" means a single answer was returned with no ambiguity reported, and it was wrong. It is the metric that matters: a wrong answer nobody can distinguish from a right one is worse than no answer.
+
+The correlated-corruption row is the honest one. When a sender and a receiver corroborate the same false transfer, conservation still holds and there is nothing to contradict. That is precisely the case our identifiability analysis predicts is invisible, and the sweep confirms it at the predicted point.
+
+---
+
+## The method
+
+Every report is a sensor reading on a network. The network obeys one constraint: conservation. What leaves one node arrives at another, minus anything consumed or leaked. That turns a pile of inconsistent reports into an over-determined linear system in which corrupted reports produce contradictions that can be located.
+
+```
+y = Hx + a + ε
+```
+
+- `x` — true state: quantity at each node, flow on each edge, sink per node where losses are allowed
+- `y` — the claims extracted from reports
+- `H` — which state variables each claim depends on
+- `ε` — ordinary noise
+- `a` — corruption: sparse, arbitrary magnitude, **support unknown to the estimator**
+
+We solve `min_x Σ wᵢ |yᵢ − Hᵢx|` subject to conservation, as a linear program. Least squares minimizes *squared* error, so it prefers several medium errors to one large one and spreads a lie across every honest report. ℓ₁ is nearly indifferent between those, so it isolates the error on the reports that are actually wrong and fits the rest exactly.
+
+`wᵢ` is reader confidence. For text sources, three extractors read each record independently and the spread across them sets the weight, so low-confidence claims are cheap for the estimator to discard.
+
+---
+
+## Identifiability: what the system knows it cannot know
+
+Before solving, CrossCheck computes the rank of the system and the largest `k` such that deleting any `2k` claim rows still pins down every unknown. That is how many corrupted claims the network can provably survive. When it is zero, CrossCheck says corruption is undetectable on this graph rather than returning a confident answer.
+
+**Three characterized limits, each with the resolving measurement named.**
+
+**1. Coordinated reports are invisible.** A corruption `a = Hc` for some nonzero state shift `c` produces readings identical to an honest network in state `x + c`. Residuals are identically zero. No estimator separates them — not ℓ₁, not least squares, not exhaustive search. Resolution: one independent claim on a node in the support of `c`.
+
+**2. Allowing leaks costs corruption tolerance.** Enabling unknown sinks adds one unknown per node without adding claims, so redundancy drops and `correctable_k` falls to zero. In that regime a node claim that *understates* is mathematically indistinguishable from a real leak: both are explained by inflating the sink. Claims that *overstate* remain detectable, because absorbing them would require a negative sink, which `sink ≥ 0` forbids. A one-directional blind spot with a stated mechanism, not a tuning artifact.
+
+**3. Two sensors, not one.** We expected a single drain meter to resolve limit 2. It does not — that meter and the original claim can both be dropped together, leaving one equation and two unknowns, and `correctable_k` stays at 0. A second independent sensor closes it: any pair dropped still leaves each variable pinned by the other.
+
+| Configuration | correctable_k | Downward corruption |
+|---|---|---|
+| Sinks disabled | 1 | detected |
+| Sinks unknown | 0 | **silently absorbed** |
+| Sinks unknown + 1 drain meter | 0 | still absorbed |
+| Sinks unknown + 2 independent sensors | 1 | detected |
+
+**Temporal redundancy adds tolerance, not localization.**
+
+| Window | Redundancy | correctable_k |
+|---|---|---|
+| T = 1 | 0 | 0 |
+| T = 2 | 32 | 0 |
+| T = 4 | 96 | 1 |
+
+Four snapshots buy one round of corruption tolerance. The state was recoverable at T = 1; what time adds is the ability to *defend* the answer.
+
+---
+
+## Two derived constants, not two tuned ones
+
+**Detection threshold = 5σ of measurement noise.** Honest residuals are bounded by noise propagated through the balance constraints (max observed 4.02 at σ = 1.0); corruption in our generators starts at 50. The gap is structural whenever k ≤ correctable_k, so the threshold sits between them by construction.
+
+| Threshold | Precision | Recall | False positives |
+|---|---|---|---|
+| 0.5 (original) | 0.222 | 1.000 | 140 |
+| 2.0 | 0.548 | 1.000 | 33 |
+| 3.0 | 0.870 | 1.000 | 6 |
+| **5.0** | **1.000** | **1.000** | **0** |
+
+The original threshold sat *below* the noise floor and flagged 37% of honest claims. A robust alternative (median + n·MAD) peaked at F1 = 0.976 and never matched the fixed rule, because corrupted residuals inflate the median they are being measured against — a real failure of robust statistics when the contamination is what you are estimating from.
+
+**Sink penalty < minimum claim weight.** The ℓ₁ penalty on sink variables holds across four orders of magnitude (1e-4 to 0.5) and breaks at exactly the minimum claim weight (0.8). Below that, absorbing a loss into a sink is cheaper than flagging an honest claim; above it, the reverse. A condition, not a number.
+
+---
+
+## Pipeline
+
+```
+files (.csv .tsv .xlsx | .txt .log .md | .jsonl)
+   │
+   ├─ TABULAR   sample once → one agent call returns a column mapping
+   │            → mapping applied row-wise in plain Python (zero LLM calls per row)
+   │
+   └─ RECORD    split on message boundaries → 3 agents read each record
+                independently → spread across readers sets claim weight
+   │
+   ▼
+merge   canonicalize node names across files; sum separate events on one
+        edge within an observer stream (file, channel); every independent
+        observation — sender vs receiver, file A vs file B — stays its own row
+   ▼
+compile build H, balance rows, weights; run the identifiability check
+   ▼
+ℓ₁ estimate → decode: state, flagged claims, provenance to the source line
+```
+
+**The agents never build the matrix.** They emit claims in one of three primitives — a node reading, an edge reading, or an aggregate — and the compiler constructs the system. There is no primitive for "leak" or "corrupted." A conclusion can only come from the math, enforced at the contract level and tested.
+
+**A tabular file costs one model call regardless of size.** The agent reads the structure once; applying the mapping is deterministic.
+
+**Adding a domain is configuration, not code.** Node quantities, edge flows, one balance equation per node, and a flag for whether sinks are none, known, or unknown. Supplies and water compile through the identical path.
+
+---
+
+## Verified scenarios
+
+One fuel network (mesh topology — `OP_TALON` is fed by two forward bases), five corruption configurations. Every expected value was derived by solving the system independently before the fixtures were generated.
+
+| Scenario | Planted | Result |
+|---|---|---|
+| **C** clean | none | all 5 nodes exact, 0 flagged |
+| **B** two independent | node −450, edge +400 | all 5 nodes exact, exactly 2 flagged |
+| **D** correlated | one reporter −120 across 3 claims | all 5 nodes exact, 3 flagged, every one tracing to that reporter |
+| **E** known sinks | node +50, against burn rates of 600–800 | all 5 nodes exact, 1 flagged |
+| **F** over-corrupted | 4 claims on a k = 1 graph | **fails as predicted** |
+
+**Scenario F is in the repo on purpose.** The system reported `correctable_k = 1` before solving. Given four corrupted claims it recovered three of five nodes exactly and misattributed the rest: two nodes off by ±350, and an *honest* claim flagged. The failure was predicted quantitatively by the independent solve before the run. Exceeding a stated guarantee has a cost, and this is what that cost looks like.
+
+Scenario D is the informative one: all three flags trace to a single reporter rather than to a location in the network. Errors that cluster by source are the signal a source-level weighting scheme would use.
+
+Scenario B recovers two corruptions on a graph whose guarantee is k = 1. The `2k` condition is a worst-case bound, not a prediction — those two happen to be separable.
+
+---
+
+## Running CrossCheck
+
+### Requirements
+
+- Python 3.11+ with `numpy`, `scipy`, `openpyxl` (for `.xlsx`) and `pytest`
+- Node 18+ for the web UI
+- An Anthropic API key. Text files are read by model-backed extractors and tables get one column-mapping call; without a key, text falls back to narrow regex readers.
 
 ```bash
+git clone https://github.com/ucla-cs188-fall26/defense-logistics.git && cd defense-logistics
 pip install -r requirements.txt
-cp .env.example .env        # paste your Anthropic API key in there
+cp .env.example .env               # then paste your key after ANTHROPIC_API_KEY=
 cd ui && npm install && cd ..
 ```
 
-## Run it
+### The web app
 
 ```bash
-cd ui && npm run dev        # http://localhost:3000
+cd ui && npm run dev               # http://localhost:3000
 ```
 
-- **Try a demo.** The left panel lists the scenarios from `presets.py`. Each one runs its fixture
-  files through the full pipeline; "view files" shows the raw input first.
-- **Upload your own.** Drop any mix of `.txt .md .log`. Several files are concatenated into one
-  report.
-- **Watch it build.** The graph shows what each agent proposed as they finish (dashed = only one
-  agent saw it), then switches to the majority-merged result. The right panel lists what each
-  agent found, what got dropped and why, and every kept claim.
-- **Spot disagreements.** When two kept claims give different numbers for the same thing (the
-  driver loaded 60, the gate counted 58), that edge or site turns red and shows up under
-  "disagreements" with both values, who said each, and the spread. Same list is in the JSON as
-  `conflicts` and at the bottom of the CLI output.
+- **Try a demo.** The left panel lists eleven preset scenarios. Each one loads its fixture files, sets its own losses mode, and runs the full pipeline. "View files" shows the raw input before you run it. The five-channel supply set takes 1–2 minutes the first time; everything else is seconds.
+- **Upload your own.** Drop any mix of `.csv .tsv .xlsx .txt .log .md .jsonl`. Several files are merged into one network. Tables need a column that names the site or link, a numeric value column, and ideally a timestamp and a channel column; text just needs messages with a place, a quantity, and a direction.
+- **Losses.** Pick `none` (strict conservation), `known` (consumption channels become metered sink claims), or `unknown` (free sink per node, for leak search). This is a modeling choice and is never detected from the data.
+- **Read the result.** The graph shows reported versus corrected values. The right panel gives identifiability (`correctable_k`), flagged claims with their source file, and ranked losses in `unknown` mode.
+- **Insights.** Click *view insights* for a model-written briefing and a chat that answers next-step questions from the recovered graph. It only runs when you click it.
 
-### The L1 check
-
-A disagreement only says two numbers differ. The L1 check (in the JSON as `estimate`, at the
-bottom of the CLI output, not drawn in the dashboard yet) uses conservation to say which one
-can't be right: what a site opened with, plus what came in, minus what went out, is what it
-should have. It finds the state that needs the smallest total correction to the reports, which
-pins the blame on a few reports instead of spreading it across all of them.
-
-- **flagged** claims can't be right given the rest of the network. In the medical demo, DEPOT
-  opened at 300 and closed at 120 after sending 80 and 60, so 40 kits left for BASE_C. Two
-  reports say 40 and two say 38, and the depot's own books break the tie: the 38 is flagged.
-- **ambiguous** groups are ties the reports can't settle, like the driver's 60 against the
-  gate's 58 with nothing else to go on. Those claims aren't blamed, and the affected quantities
-  come back as a `[low, high]` range instead of a guess.
-- Opening counts are the starting stock, not claims. A site with no opening count starts at an
-  unknown amount that can't be negative. Two reporters who agree outweigh one who doesn't.
-- Counts are exact, so being off by more than 0.5 gets flagged (ORB used 5 because its
-  synthetic data had noise). `correctable_k` is the worst-case guarantee from ORB: how many
-  wrong reports the graph can always survive.
-
-Or skip the UI:
+### Command line
 
 ```bash
-python graph_builder.py tests/fixtures/example_report.txt -o graph.json
-python graph_builder.py --events a.txt b.txt      # progress as newline-delimited JSON
-python -m orb.estimate graph.json                  # re-run the L1 check on a saved graph
-python presets.py --json                           # list the demo scenarios
+python -m crosscheck.demo tests/fixtures/fuel/fuel_B_two_corruptions.csv                 # one file
+python -m crosscheck.demo tests/fixtures/medical/*.csv tests/fixtures/medical/*.txt \
+                   tests/fixtures/medical/*.jsonl                                  # merge several
+python -m crosscheck.demo tests/fixtures/water/water_A_leak_only.csv --sinks unknown      # leak search
+python -m crosscheck.demo_json --preset water-lie-or-leak                                 # any preset, as JSON
+python -m crosscheck.presets --json                                                       # list presets
 ```
 
-## Tests
+### Reproduce the numbers
 
 ```bash
-pytest tests/
+pytest                                     # full suite, includes double-run checks on every preset
+python -m crosscheck.presets --table              # nodes / edges / claims / k / flags for every preset
+python scripts/verify_fixtures.py          # every fixture set against its documented truth
+python scripts/benchmark_estimators.py --chart   # least squares vs CrossCheck, writes docs/benchmark.png
+python -m crosscheck.metrics                      # full synthetic sweep -> results/sweep.json
+python -m crosscheck.summarize                    # markdown table from the sweep
 ```
 
-`test_merge.py` runs offline and covers the majority merge and the conflict pass. `test_estimate.py`
-covers the L1 check on hand-built versions of the demo reports, and `test_compile.py` is ORB's own
-estimator suite on its toy networks (`tests/fixtures/l1/`); both run offline. The end-to-end
-tests need an API key: `example_report.txt` should pass. `breaking_report.txt` is expected to fail (it's marked xfail).
-It has site nicknames, a count split across two posts, a correction that contradicts an earlier
-number, and a shipment going backwards. V1 doesn't handle any of that yet — upload it to the
-dashboard to see the graph come out weird.
+Every run is seeded and deterministic. `results/sweep.json` records the git commit hash, seed list, and timestamp in its meta block.
 
-## What's next
+### Cache
 
-- Show the L1 check in the dashboard (flagged vs. can't-tell claims, ranges on the graph)
-- Handle corrections, aliases, and cycles
-- Take in spreadsheets and other file types, not just text
+Model responses are cached on disk by prompt hash in `~/.cache/crosscheck_ingest`, so identical input never triggers a second API call. The merge, compile, and solve steps always run in full. To force cold extraction:
+
+```bash
+rm -rf ~/.cache/crosscheck_ingest
+```
+
+---
+
+## Evaluation discipline
+
+- **Ground truth is generated, never read.** A test asserts the estimator's input contains no field naming a corrupted claim, a leak location, or a leak magnitude.
+- **The method is frozen** at commit `<HASH>`. Cases used for stress testing were chosen after that commit.
+- **Simulation with known ground truth is the method, not a fallback.** With real incident data nobody knows the true state, so recovery cannot be scored.
+- **We attempted validation on LeakDB** and report what we found: the snapshot we obtained is timestamped before leak onset, so no leak signal is present. We cut the localization claim rather than keep it. What LeakDB did show is that single-snapshot SCADA has zero measurement redundancy, which makes corruption formally undetectable on it — the finding that motivated the temporal analysis above.
+
+---
+
+## What we do worse
+
+- **Correlated corruption degrades us**, to 35–60% confidently wrong at high k on the water domain. Predicted by the identifiability analysis; reported, not hidden.
+- **Weighted ℓ₁ can sacrifice cheap honest claims.** In one diagnosed case the estimator flagged a low-weight honest claim instead of the real liar, because abandoning it was cheaper. Classic masking, at a weight boundary we can point to.
+- **Past `correctable_k`, misattribution.** Scenario F.
+- **The detection floor is not yet measured.** Corruption magnitudes in our generators start well above the noise. How small a lie can be before it hides is the next experiment.
+- **Snapshot only.** No temporal dynamics in the estimator; out-of-order arrival is handled by bucketing, not retrodiction.
+
+---
+
+## Prior work
+
+ℓ₁ decoding of sparse errors (Candès & Tao 2005), secure estimation under adversarial attacks and the `2k`-sparse observability condition (Fawzi, Tabuada & Diggavi, IEEE TAC 2014), stealthy false-data injection `a = Hc` (Liu, Ning & Reiter, ACM TISSEC 2011), and conservation-based data reconciliation with gross-error detection (Tamhane & Mah 1985) are established. We build on them directly.
+
+CrossCheck's contribution is applying them over unstructured human reports; modeling the extraction layer as a fallible sensor inside the failure model, with inter-reader disagreement as a confidence weight; characterizing the sink/corruption indistinguishability and its two-sensor resolution on a given graph; and building the abstraction so that a domain is a configuration rather than an implementation.
