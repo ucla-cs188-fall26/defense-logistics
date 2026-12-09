@@ -1,4 +1,4 @@
-# defense-logistics
+# System name: CrossCheck
 
 Logistics reports are messy. People radio in stock counts, drivers say they dropped off one
 number, receivers count a different one, and someone always sends a correction at 1600. This
