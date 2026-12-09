@@ -509,7 +509,7 @@ img{max-width:100%;display:block;height:auto}
         <p><b>Could be better.</b> These verdicts only reach the JSON output and the command line so far, not the dashboard. A flag also still names the person who sent the report, which risks pinning the blame on field staff when the cause was a recall or a dented can.</p>
       </div>
       <figure class="ev">
-        <pre class="cli"><span class="p">$</span> python -m orb.estimate graph.json
+        <pre class="cli"><span class="p">$</span> python -m crosscheck.run_graph graph.json
   L1 check (conservation; flagged if off by more than 0.5):
     correctable k = 0 (no worst-case guarantee on this graph), rank 19/19
     <span class="f">flagged</span>     c5: edge DEPOT-&gt;BASE_C = 38 (SPC Grant), the network says 40</pre>
